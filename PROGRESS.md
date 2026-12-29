@@ -1,6 +1,7 @@
 # Duel Companion: thông tin và tiến độ
 
-Cập nhật: 29/12/2026. Phiên bản hiện tại: **1.4.1** (build 7).
+Cập nhật: 29/12/2026. Phiên bản hiện tại: **1.4.1** (build 7) cho Android. Bản iOS
+đã chạy được trên iPhone và iPad giả lập, chưa cài lên máy thật.
 
 Cách build, nguồn dữ liệu và sơ đồ mã nguồn nằm trong [README.md](README.md).
 File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
@@ -9,14 +10,15 @@ File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
 
 | Mục | Giá trị |
 |---|---|
-| Nền tảng | Android 7 trở lên (minSdk 24, targetSdk 36), gồm Android 10 |
-| Mã app | `dev.duelcompanion.duel_companion` |
+| Android | Android 7 trở lên (minSdk 24, targetSdk 36), gồm Android 10 |
+| iOS | iOS 14 trở lên, iPhone và iPad |
+| Mã app | `dev.duelcompanion.duel_companion` (Android), `dev.duelcompanion.duelCompanion` (iOS) |
 | Công nghệ | Flutter 3.38.3, Dart 3.10.1 |
 | Ngôn ngữ | Tiếng Việt, tiếng Anh |
-| Cài đặt | File APK, khoảng 54 MB, chạy trên arm64, armv7 và x86_64 |
+| Cài đặt | Android: file APK, khoảng 54 MB. iOS: IPA khoảng 9 MB, chưa ký |
 | Quyền | Chỉ cần Internet |
 | Máy chủ riêng | Không có, app lấy dữ liệu thẳng từ các nguồn công khai |
-| Test tự động | 158 |
+| Test tự động | 159, cùng một bài chạy thử trên iPhone và iPad giả lập |
 
 ## Chức năng đã có
 
@@ -74,15 +76,30 @@ Có bài mới thì không cần cài lại app, chỉ cần có mạng.
 | 1.4.0 | 25/12/2026 | Xếp theo ngày công bố, tab Set, format AE | 139 |
 | 1.4.1 | 26/12/2026 | Tự lấy hình cho bài mới, hiện bài chưa có hiệu ứng, sửa số đếm của set chưa lộ hết | 158 |
 
+## Bản iOS
+
+Dùng chung toàn bộ giao diện và dữ liệu với bản Android. Phần làm riêng cho iOS:
+
+- Ảnh, dữ liệu bài và ruling không vào bản sao lưu iCloud vì tải lại được; deck và
+  cài đặt thì có (`ios/Runner/AppDelegate.swift`).
+- Bàn phím số của iPhone không có nút đóng, nên chạm ra ngoài ô là bàn phím đóng.
+- App chỉ hiển thị màn hình dọc.
+
+Tài khoản GitHub Free có 12 USD mỗi tháng cho Actions, máy Mac tốn 0,062 USD mỗi
+phút. Một lượt thử đầy đủ mất khoảng 15 phút, tức gần 1 USD.
+
 ## Đã kiểm tra tới đâu
 
 | Nơi thử | Kết quả |
 |---|---|
-| Test tự động | 158 test đạt ở bản 1.4.1 |
+| Test tự động | 159 test đạt |
+| iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
 | BlueStacks (Android 9) | Bản 1.4.1 chạy tốt, không văng |
 | realme 5s (Android 10) | Mới thử bản 1.0.0 đầu tiên; các bản sau chưa thử |
 
 **Chưa kiểm tra trên máy thật**
+- Mọi phần của bản iOS: iPhone giả lập chỉ chạy được bản debug, và chưa thử iOS cũ
+  hơn 26.5, máy màn hình nhỏ, nhập file `.ydk` hay tải ảnh offline.
 - Bản 1.1.0 trở đi trên Android 10, gồm cả phần sửa lỗi đứng app khi tìm kiếm.
 - Tab Set và ảnh đã lưu khi mất mạng.
 - Thay hình "SAMPLE" và chuyển từ hình tạm sang hình YGOPRODeck. Hai phần này mới
@@ -102,6 +119,9 @@ Có bài mới thì không cần cài lại app, chỉ cần có mạng.
 ## Việc tiếp theo
 
 - [ ] Thử bản 1.4.1 trên điện thoại Android 10, cả khi tắt mạng.
+- [ ] Chọn cách cài bản iOS: ký bằng Apple ID miễn phí (phải cài lại mỗi 7 ngày)
+      hoặc Apple Developer (99 USD mỗi năm, chia sẻ qua TestFlight).
+- [ ] Thử bản iOS trên iPhone thật.
 - [ ] Tạo keystore riêng trước khi chia sẻ rộng. APK đang ký bằng debug key; đổi
       key sau này thì người dùng phải gỡ app cài lại và mất deck.
 - [ ] Tìm nguồn foil cho set AE mới.
@@ -111,7 +131,8 @@ Có bài mới thì không cần cài lại app, chỉ cần có mạng.
 
 ## Lưu ý khi sửa code
 
-- Giữ Flutter 3.38.3, chưa thử với bản mới hơn.
+- Giữ Flutter 3.38.3, chưa thử với bản mới hơn. Khi build iOS bằng Xcode 27 thì
+  cần Flutter 3.41 trở lên hoặc tự chuyển sang `UIScene`, nếu không app không mở.
 - Đổi dữ liệu lưu trong `slimFromApi` thì tăng `slimSchema`
   (`lib/models/card.dart`) và sửa `tools/build_data.py` cho khớp.
 - Đổi dữ liệu lưu của bài vừa lộ thì tăng `_format`
