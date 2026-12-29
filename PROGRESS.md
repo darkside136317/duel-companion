@@ -91,16 +91,31 @@ Dùng chung toàn bộ giao diện và dữ liệu với bản Android. Phần l
 Repo để public nên GitHub không tính tiền các lượt chạy trên máy Mac. Một lượt thử
 đầy đủ mất khoảng 15 phút.
 
+## Bản web
+
+Dùng chung giao diện và dữ liệu với bản Android. Những điểm khác:
+
+- **Dữ liệu nằm trong trình duyệt.** App mở bằng icon ở Màn hình chính có dữ liệu
+  riêng, không dùng chung deck với Safari. Trang chỉ mở trong Safari có thể bị xóa
+  dữ liệu sau 7 ngày không dùng, nên app có dòng nhắc thêm vào Màn hình chính.
+- **Tự cập nhật.** Bản mới được tải ngầm khi mở app, lần mở sau sẽ dùng.
+- **Tải ảnh offline** chỉ hiện trên Safari. Chrome tính mỗi ảnh khoảng 8 MB vào dung
+  lượng của trang nên sẽ hết chỗ; Safari chỉ tính khoảng 0,1 MB.
+- **Ảnh ngừng được lưu khi đã dùng 80% dung lượng**, để deck luôn còn chỗ lưu.
+
 ## Đã kiểm tra tới đâu
 
 | Nơi thử | Kết quả |
 |---|---|
 | Test tự động | 165 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
 | iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
+| Bản web trên Chrome | Đi qua mọi tab, cỡ iPhone 17 và iPhone SE, cả khi mất mạng |
+| Bản web trên Safari (iPhone 17 giả lập) | Trang mở được, thêm được icon vào Màn hình chính; chưa đi qua các màn hình |
 | BlueStacks (Android 9) | Bản 1.4.1 chạy tốt, không văng |
 | realme 5s (Android 10) | Mới thử bản 1.0.0 đầu tiên; các bản sau chưa thử |
 
 **Chưa kiểm tra trên máy thật**
+- Bản web trên iPhone: mở bằng icon, bàn phím, mất mạng, chia sẻ file `.ydk`.
 - Mọi phần của bản iOS: iPhone giả lập chỉ chạy được bản debug, và chưa thử iOS cũ
   hơn 26.5, máy màn hình nhỏ, nhập file `.ydk` hay tải ảnh offline.
 - Bản 1.1.0 trở đi trên Android 10, gồm cả phần sửa lỗi đứng app khi tìm kiếm.

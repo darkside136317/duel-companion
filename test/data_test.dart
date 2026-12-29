@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -274,9 +275,11 @@ void main() {
 
   test('an image still wanted by one caller is not skipped', () async {
     var requests = 0;
+    final allBusy = Completer<void>();
+    final answer = Completer<void>();
     final client = MockClient((r) async {
-      requests++;
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      if (++requests == 6) allBusy.complete();
+      await answer.future;
       return http.Response.bytes([1, 2, 3], 200);
     });
     final store = ImageStore(dir: dir, client: client);
@@ -284,10 +287,14 @@ void main() {
     final others = [
       for (var id = 100; id < 106; id++) store.fetch(id, CardImageSize.small),
     ];
+    await allBusy.future;
     var oldRow = true;
     final gone = store.fetch(7, CardImageSize.small, stillNeeded: () => oldRow);
     final wanted = store.fetch(7, CardImageSize.small, stillNeeded: () => true);
     oldRow = false; // The list changed while typing.
+    // Both look for a stored picture before they queue up.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    answer.complete();
     await Future.wait([...others, gone, wanted]);
     expect(store.cached(7, CardImageSize.small), isNotNull);
     expect(requests, 7);
