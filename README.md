@@ -1,8 +1,8 @@
 # Duel Companion
 
-App Android (Android 7 trở lên) cho người chơi Yu-Gi-Oh!: tra card text, xem
-ruling, tìm kiếm, xem set theo foil, build deck TCG/OCG/AE, tính LP, tung xúc
-xắc và đồng xu.
+App cho người chơi Yu-Gi-Oh!: tra card text, xem ruling, tìm kiếm, xem set theo
+foil, build deck TCG/OCG/AE, tính LP, tung xúc xắc và đồng xu. Chạy trên Android 7
+trở lên; bản iOS (iOS 14 trở lên) đang thử trên iPhone giả lập.
 Giao diện tiếng Việt và tiếng Anh.
 
 Tính năng, lịch sử phiên bản và việc còn lại: [PROGRESS.md](PROGRESS.md).
@@ -19,6 +19,17 @@ File APK nằm ở `build/app/outputs/flutter-apk/app-release.apk`.
 
 APK đang được ký bằng debug key của máy build. Android chỉ cho cập nhật đè khi
 hai APK dùng cùng một key, nên hãy tạo keystore riêng trước khi chia sẻ rộng.
+
+### iOS
+
+Build iOS cần máy Mac có Xcode, nên repo dùng máy Mac của GitHub Actions
+(`.github/workflows/ios.yml`). Tác vụ chạy khi đẩy lên nhánh `ios`, hoặc bấm tay ở
+tab Actions. Nó mở app thật trên iPhone giả lập, đi qua từng màn hình
+(`integration_test/tour_test.dart`), rồi build `DuelCompanion-unsigned.ipa`. Ảnh
+chụp và file IPA nằm trong mục Artifacts của lượt chạy.
+
+IPA này chưa ký nên chưa cài lên iPhone được. Muốn cài phải ký bằng một tài khoản
+Apple.
 
 ## Dữ liệu
 
@@ -50,6 +61,7 @@ App tự chuyển về YGOPRODeck khi không tải được từ GitHub.
 - `lib/data`: tải và lưu dữ liệu.
 - `lib/screens`, `lib/widgets`: giao diện.
 - `lib/l10n/*.arb`: chuỗi giao diện. Chạy `flutter gen-l10n` sau khi sửa.
+- `tools/ios_tour.sh`: chạy thử trên iPhone giả lập và chụp màn hình (máy Mac).
 - `tools/build_data.py`: tạo dữ liệu cho GitHub, phải khớp với `slimFromApi`
   trong `lib/models/card.dart`.
 - `tools/fetch_sets.py`: ghi `tools/set_facts.json`, gồm set AE và ngày phát hành
@@ -59,6 +71,6 @@ App tự chuyển về YGOPRODeck khi không tải được từ GitHub.
   (mã, foil, ngày của set) và `assets/card_extras.json.gz` (thứ tự công bố, kho bài
   và banlist AE).
 
-Chạy lại hai công cụ cuối trước khi build bản mới.
+Chạy lại hai công cụ `fetch_sets.py` và `build_codes.py` trước khi build bản mới.
 
 App không chính thức. Yu-Gi-Oh!, card text và ảnh bài thuộc về Konami.

@@ -107,7 +107,7 @@ void main() {
       await tap(find.byTooltip('Bộ lọc'));
       final field = find.byType(TextField);
       await tester.scrollUntilVisible(
-        field.first,
+        find.text('ATK'),
         300,
         scrollable: find.byType(Scrollable).last,
       );
@@ -115,10 +115,11 @@ void main() {
       await shot('07-number-keyboard', wait: 2);
       final keyboard = tester.view.viewInsets.bottom;
       print('Keyboard height: $keyboard');
-      await tester.tap(find.byType(AppBar).hitTestable().first);
+      await tap(find.text('ATK'));
       await rest(1500);
       expect(tester.view.viewInsets.bottom, 0);
       expect(find.text('Xem kết quả').hitTestable(), findsOneWidget);
+      await shot('07b-keyboard-closed');
     });
 
     await part('sets', () async {

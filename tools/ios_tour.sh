@@ -9,15 +9,18 @@ wanted=${2:-iPhone 17}
 app=dev.duelcompanion.duelCompanion
 mkdir -p "$out"
 
-# The newest system that has this device, or else any iPhone.
+# The newest system that has this device, or one whose name starts like this,
+# or else any iPhone.
 id=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
 found = []
 for system, devices in json.load(sys.stdin)["devices"].items():
     version = re.search(r"iOS-(\d+)-(\d+)", system)
     for d in devices if version else []:
-        rank = 2 if d["name"] == sys.argv[1] else d["name"].startswith("iPhone")
-        found.append((rank, [int(v) for v in version.groups()], d["name"], d["udid"]))
+        name, wanted = d["name"], sys.argv[1]
+        rank = (3 if name == wanted else 2 if name.startswith(wanted)
+                else name.startswith("iPhone"))
+        found.append((rank, [int(v) for v in version.groups()], name, d["udid"]))
 best = max(found)
 print(best[3])
 print("Device: %s, iOS %s" % (best[2], best[1]), file=sys.stderr)
@@ -27,6 +30,9 @@ print("Device: %s, iOS %s" % (best[2], best[1]), file=sys.stderr)
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 xcrun simctl boot "$id" 2>/dev/null
 xcrun simctl bootstatus "$id" -b >/dev/null
+# No introduction to swiping over the keys.
+xcrun simctl spawn "$id" defaults write com.apple.keyboard.preferences \
+  DidShowContinuousPathIntroduction -bool true
 xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100
 
 flutter test integration_test/tour_test.dart -d "$id" --reporter expanded 2>&1 |

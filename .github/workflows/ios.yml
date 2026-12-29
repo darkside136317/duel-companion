@@ -37,7 +37,10 @@ jobs:
           flutter --version
           flutter pub get --enforce-lockfile
       - name: Walk through the app
-        run: bash tools/ios_tour.sh out/screenshots
+        run: bash tools/ios_tour.sh out/iphone
+      - name: Walk through the app on an iPad
+        if: ${{ !cancelled() }}
+        run: bash tools/ios_tour.sh out/ipad "iPad Air 11-inch"
       - name: Build for iPhone
         if: ${{ !cancelled() }}
         run: |

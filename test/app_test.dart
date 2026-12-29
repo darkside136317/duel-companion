@@ -80,6 +80,29 @@ void main() {
     expect(field.focusNode!.hasFocus, isTrue);
   });
 
+  testWidgets('a tap next to a number closes the keyboard', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Bộ lọc'));
+    await settle(tester);
+    final field = find.byType(TextField);
+    await tester.scrollUntilVisible(
+      find.text('ATK'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await settle(tester);
+    await tester.tap(field.hitTestable().first);
+    await settle(tester);
+    expect(tester.testTextInput.isVisible, isTrue);
+    // From one number to the next, it stays.
+    await tester.tap(field.hitTestable().at(1));
+    await settle(tester);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('ATK'));
+    await settle(tester);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('build a deck and switch format', (tester) async {
     await open(tester);
     await tester.tap(find.text('Deck'));
