@@ -1,8 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/card_repository.dart';
 import '../../data/deck_repository.dart';
 import '../../data/settings.dart';
+import '../../data/storage.dart';
 import '../../logic/ydk_codec.dart';
 import '../../models/deck.dart';
 import '../../widgets/common.dart';
@@ -63,10 +63,17 @@ Future<Deck?> importDeck(BuildContext context) async {
 
 Future<void> shareDeck(BuildContext context, Deck deck) async {
   try {
-    final folder = await getTemporaryDirectory();
-    final file = File(p.join(folder.path, _fileName(deck)));
-    await file.writeAsString(writeYdk(deck));
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    final name = _fileName(deck);
+    final bytes = utf8.encode(writeYdk(deck));
+    final XFile file;
+    if (kIsWeb) {
+      file = XFile.fromData(bytes, name: name, mimeType: 'text/plain');
+    } else {
+      final folder = await getTemporaryDirectory();
+      file = XFile(p.join(folder.path, name));
+      await writeAtomically(File(file.path), bytes);
+    }
+    await SharePlus.instance.share(ShareParams(files: [file]));
   } catch (e) {
     debugPrint('Share failed: $e');
     if (context.mounted) context.toast(context.l10n.exportFailed);

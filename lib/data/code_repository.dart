@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
-import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -304,10 +302,10 @@ _buildTable(
   Map<int, List<DatedCode>> later,
   SetDates dates,
   Map<int, CardDates> cardDates,
-) => Isolate.run(() {
+) => inBackground(() async {
   final today = DateTime.now().toIso8601String().substring(0, 10);
   final json =
-      jsonDecode(utf8.decode(gzip.decode(asset))) as Map<String, dynamic>;
+      jsonDecode(utf8.decode(await gunzip(asset))) as Map<String, dynamic>;
   final byKonamiId = json['konami'] as Map<String, dynamic>;
   final byPasscode = json['passcode'] as Map<String, dynamic>;
   final table = CodeTable(
@@ -323,6 +321,7 @@ _buildTable(
       stored: stored == null ? null : List<String>.from(stored as List),
       english: english,
     );
+    if (pause() case final turn?) await turn;
   }
   // Last, when the names of all products are known.
   for (final (id, _, konamiId, _) in cards) {
@@ -332,11 +331,12 @@ _buildTable(
   }
   return (
     table: table,
-    catalog: SetCatalog.build(
+    catalog: await SetCatalog.build(
       table,
       dates: {...Map.from(json['dates'] as Map), ...dates},
       cardDates: cardDates,
       today: today,
+      pause: pause,
     ),
     listed: {for (final id in byKonamiId.keys) int.parse(id)},
     on: DateTime.tryParse(json['made'] as String? ?? ''),

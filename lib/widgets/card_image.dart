@@ -1,11 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/image_store.dart';
+import '../data/storage.dart';
 import '../models/card.dart';
 import 'common.dart';
+import 'stored_picture.dart';
 
 const cardAspectRatio = 813 / 1185;
 
@@ -96,12 +96,11 @@ class _CardImageState extends State<CardImage> {
                 onColor: onColor,
               )
             : file != null
-            ? Image.file(
+            ? StoredPicture(
                 file,
                 fit: BoxFit.cover,
-                gaplessPlayback: true,
-                semanticLabel: widget.card.name,
-                errorBuilder: (_, _, _) => ColoredBox(color: color),
+                label: widget.card.name,
+                orElse: ColoredBox(color: color),
               )
             : Container(
                 color: color,
@@ -171,12 +170,11 @@ class _Artwork extends StatelessWidget {
             ),
             AspectRatio(
               aspectRatio: 1,
-              child: Image.file(
+              child: StoredPicture(
                 file,
                 fit: BoxFit.cover,
-                gaplessPlayback: true,
-                semanticLabel: name,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                label: name,
+                orElse: const SizedBox.shrink(),
               ),
             ),
           ],

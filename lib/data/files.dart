@@ -1,10 +1,17 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
-const httpHeaders = {'User-Agent': 'DuelCompanion/1.0'};
+import 'storage.dart';
+
+export 'storage.dart';
+
+/// Browsers send their own name, and some servers refuse any other from them.
+const httpHeaders = <String, String>{
+  if (!kIsWeb) 'User-Agent': 'DuelCompanion/1.0',
+};
 
 /// The server answered with something other than 200.
 class HttpStatusError implements Exception {
@@ -13,16 +20,6 @@ class HttpStatusError implements Exception {
 
   @override
   String toString() => 'HTTP $status';
-}
-
-int _tempCounter = 0;
-
-/// Writes to a temporary file first, so a crash never leaves half a file.
-Future<void> writeAtomically(File target, List<int> bytes) async {
-  await target.parent.create(recursive: true);
-  final temp = File('${target.path}.${_tempCounter++}.tmp');
-  await temp.writeAsBytes(bytes, flush: true);
-  await temp.rename(target.path);
 }
 
 Future<int> directorySize(Directory dir) async {

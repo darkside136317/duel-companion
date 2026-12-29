@@ -1,12 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/image_store.dart';
+import '../data/storage.dart';
 import '../logic/set_catalog.dart';
 import '../models/game_format.dart';
 import 'common.dart';
+import 'stored_picture.dart';
 
 /// One colour for each region, wherever sets are shown.
 Color regionColor(GameFormat region) => switch (region) {
@@ -123,12 +123,6 @@ class _SetImageState extends State<SetImage> {
     final file = _file;
     return file == null
         ? placeholder
-        : Image.file(
-            file,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => placeholder,
-          );
+        : StoredPicture(file, fit: BoxFit.contain, orElse: placeholder);
   }
 }

@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -95,8 +93,8 @@ class CardRepository extends ChangeNotifier {
     try {
       if (await _file.exists()) {
         final path = _file.path;
-        final data = await Isolate.run(
-          () => _parse(File(path).readAsBytesSync()),
+        final data = await inBackground(
+          () async => _parse(await File(path).readAsBytes()),
         );
         await extras;
         _use(data);
@@ -238,7 +236,7 @@ class CardRepository extends ChangeNotifier {
     if (_dataUrl.isNotEmpty) {
       try {
         final bytes = await _getBytes('$_dataUrl/cards.json.gz');
-        return await Isolate.run(() => _storeSlim(bytes, path));
+        return await inBackground(() => _storeSlim(bytes, path));
       } catch (e) {
         debugPrint('GitHub data failed, using YGOPRODeck: $e');
         receivedBytes = 0;
@@ -252,7 +250,7 @@ class CardRepository extends ChangeNotifier {
     final bytes = await _getBytes(
       '$_api/cardinfo.php?misc=yes&num=$limit&offset=0',
     );
-    return Isolate.run(
+    return inBackground(
       () => _storeFromApi(bytes, latest.version, latest.updated, path),
     );
   }
@@ -348,12 +346,13 @@ class _CardData {
   final List<YgoCard> cards;
 }
 
-_CardData _parse(List<int> bytes) {
+Future<_CardData> _parse(List<int> bytes) async {
   final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-  final cards = [
-    for (final c in json['cards'] as List)
-      YgoCard.fromSlim(c as Map<String, dynamic>),
-  ];
+  final cards = <YgoCard>[];
+  for (final c in json['cards'] as List) {
+    cards.add(YgoCard.fromSlim(c as Map<String, dynamic>));
+    if (pause() case final turn?) await turn;
+  }
   if (cards.isEmpty) throw const FormatException('No cards in data');
   return _CardData(
     json['schema'] as int? ?? 1,
@@ -364,36 +363,36 @@ _CardData _parse(List<int> bytes) {
   );
 }
 
-void _write(String path, List<int> bytes) {
-  final temp = File('$path.tmp')..parent.createSync(recursive: true);
-  temp.writeAsBytesSync(bytes, flush: true);
-  temp.renameSync(path);
-}
-
-_CardData _storeSlim(Uint8List gzipped, String path) {
-  final bytes = gzip.decode(gzipped);
-  final data = _parse(bytes); // Check it before replacing the old file.
-  _write(path, bytes);
+Future<_CardData> _storeSlim(Uint8List gzipped, String path) async {
+  final bytes = await gunzip(gzipped);
+  final data = await _parse(bytes); // Check it before replacing the old file.
+  await writeAtomically(File(path), bytes);
   return data;
 }
 
-_CardData _storeFromApi(
+Future<_CardData> _storeFromApi(
   Uint8List bytes,
   String version,
   String? updated,
   String path,
-) {
+) async {
   final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
   final raw = json['data'] as List;
-  final slim = {
+  final start = jsonEncode({
     'schema': slimSchema,
     'version': version,
     'updated': ?updated,
     'sets': setNamesFromApi(raw),
-    'cards': [for (final c in raw) slimFromApi(c as Map<String, dynamic>)],
-  };
-  final out = utf8.encode(jsonEncode(slim));
-  final data = _parse(out);
-  _write(path, out);
+  });
+  final cards = <String>[];
+  for (final c in raw) {
+    cards.add(jsonEncode(slimFromApi(c as Map<String, dynamic>)));
+    if (pause() case final turn?) await turn;
+  }
+  final out = utf8.encode(
+    '${start.substring(0, start.length - 1)},"cards":[${cards.join(',')}]}',
+  );
+  final data = await _parse(out);
+  await writeAtomically(File(path), out);
   return data;
 }

@@ -1351,6 +1351,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AE is the English edition for Asia. It has a banlist and a card pool of its own.'**
   String get formatHelp;
+
+  /// No description provided for @installHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To use this like an app, tap Share, choose “Add to Home Screen”, and open it from the new icon. If you only use it in Safari, saved decks may be deleted after 7 days without use.'**
+  String get installHint;
+
+  /// No description provided for @understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get understood;
 }
 
 class _AppLocalizationsDelegate

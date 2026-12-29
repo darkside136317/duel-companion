@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +10,7 @@ import '../logic/wiki_picture.dart';
 import '../models/card.dart';
 import 'card_repository.dart';
 import 'files.dart';
+import 'picture_source.dart';
 
 const _images = 'https://images.ygoprodeck.com/images';
 const _yamlCards =
@@ -133,6 +133,14 @@ class ImageStore {
   /// Whether [file] shows the artwork alone and not the whole card.
   static bool isArtwork(File file) => file.path.endsWith(_artwork);
 
+  /// Whether [file] is a picture from the wiki.
+  static bool isStandIn(File file) =>
+      isArtwork(file) || file.path.endsWith(_wholeCard);
+
+  /// Where the picture in [file] came from, if that was YGOPRODeck.
+  static String source(File file) =>
+      '$_images/${p.url.joinAll(p.split(file.path).reversed.take(2).toList().reversed)}';
+
   /// [stillNeeded] is asked just before the request goes out, so images
   /// scrolled past are never downloaded. Callers asking for the same image
   /// share one request, which is skipped only when none of them needs it.
@@ -227,18 +235,12 @@ class ImageStore {
       final now = DateTime.now();
       if (now.difference(storedAt) < const Duration(days: 7)) return;
       final response = await _gate.run(
-        () => _client
-            .get(
-              Uri.parse('$_images/$key.jpg'),
-              headers: {
-                ...httpHeaders,
-                // A day of margin, as the clock of the phone can be off.
-                'If-Modified-Since': HttpDate.format(
-                  storedAt.subtract(const Duration(days: 1)),
-                ),
-              },
-            )
-            .timeout(const Duration(seconds: 30)),
+        () => getPicture(
+          _client,
+          '$_images/$key.jpg',
+          // A day of margin, as the clock of the phone can be off.
+          since: storedAt.subtract(const Duration(days: 1)),
+        ),
       );
       switch (response.statusCode) {
         case 200 when !_showsCardBack(response.bodyBytes):
@@ -452,9 +454,7 @@ class ImageStore {
   }
 
   Future<File> _download(String key, File file) async {
-    final response = await _client
-        .get(Uri.parse('$_images/$key.jpg'), headers: httpHeaders)
-        .timeout(const Duration(seconds: 30));
+    final response = await getPicture(_client, '$_images/$key.jpg');
     if (response.statusCode != 200) throw HttpStatusError(response.statusCode);
     final bytes = response.bodyBytes;
     if (_showsCardBack(bytes)) throw const ImageMissing();
@@ -480,7 +480,7 @@ class ImageStore {
   /// Lets images that just failed be asked for again at once.
   void forgetFailures() => _failedAt.clear();
 
-  Future<int> size() => directorySize(_dir);
+  Future<int> size() async => await directorySize(_dir) + await picturesSize();
   Future<void> clear() async {
     // Downloads that are still running would write into the folder.
     await Future.wait([
@@ -488,6 +488,7 @@ class ImageStore {
         job.result.then<void>((_) {}, onError: (_) {}),
     ]);
     await clearDirectory(_dir);
+    await forgetPictures();
     _found.clear();
     _lookUps.clear();
   }

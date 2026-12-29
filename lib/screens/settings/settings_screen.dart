@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/card_repository.dart';
 import '../../data/image_downloader.dart';
 import '../../data/image_store.dart';
+import '../../data/picture_source.dart';
 import '../../data/ruling_repository.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
@@ -59,8 +60,7 @@ class SettingsScreen extends StatelessWidget {
           const Divider(),
           const _CardData(),
           const Divider(),
-          const _OfflineImages(),
-          const Divider(),
+          if (allPicturesFit) ...[const _OfflineImages(), const Divider()],
           _Heading(l.storage),
           _Storage(
             title: l.images,

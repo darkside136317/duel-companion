@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>Duel Companion</title>
+  <meta name="description" content="Tra bài, ruling, set, deck và tính LP cho Yu-Gi-Oh!">
+  <meta name="robots" content="noindex">
+
+  <!-- Opens like an app from the home screen. -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Duel Companion">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #f5fafb; }
+    #start {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px; color: #3f484a;
+      font: 16px -apple-system, system-ui, sans-serif;
+    }
+    #start img { width: 96px; border-radius: 22px; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0e1416; }
+      #start { color: #bfc8ca; }
+    }
+  </style>
+</head>
+<body>
+  <div id="start" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <span id="start-text">Đang mở Duel Companion…</span>
+  </div>
+  <script>
+    // Flutter goes by this alone when it looks for a font with Chinese
+    // characters. Those in rulings are Japanese.
+    Object.defineProperty(navigator, 'language', { value: 'ja' });
+
+    addEventListener('flutter-first-frame', () => {
+      document.getElementById('start')?.remove();
+      if (!('serviceWorker' in navigator)) return;
+      // What was loaded before the worker ran is not in its hands yet.
+      navigator.serviceWorker.register('sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then((worker) => worker.active.postMessage(
+          performance.getEntriesByType('resource').map((entry) => entry.name)))
+        .catch((error) => console.warn('No offline copy:', error));
+      // Browsers may drop the data of ordinary pages, but not of apps.
+      if (matchMedia('(display-mode: standalone)').matches) {
+        navigator.storage?.persist?.();
+      }
+    }, { once: true });
+    addEventListener('error', (event) => {
+      if (event.target === window) return;
+      const text = document.getElementById('start-text');
+      if (text) text.textContent = 'Không tải được app. Hãy kiểm tra mạng rồi mở lại.';
+    }, true);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

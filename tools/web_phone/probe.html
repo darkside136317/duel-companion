@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width">
+<title>Probe</title>
+<pre id="out">…</pre>
+<script>
+// How much room does Safari count for pictures that a page may not read?
+(async () => {
+  const lines = [];
+  const say = (line) => {
+    lines.push(line);
+    document.getElementById('out').textContent = lines.join('\n');
+    fetch('/log', { method: 'POST', body: JSON.stringify({ kind: 'probe', line }) });
+  };
+  try {
+    say(`vendor ${navigator.vendor}, unpacks ${typeof DecompressionStream}`);
+    const { data } = await (await fetch('https://db.ygoprodeck.com/api/v7/cardinfo.php?num=60&offset=500')).json();
+    const cache = await caches.open('probe');
+    const before = await navigator.storage.estimate();
+    say(`quota ${before.quota}, used ${before.usage}`);
+    let kept = 0;
+    for (const card of data) {
+      const url = `https://images.ygoprodeck.com/images/cards_small/${card.id}.jpg`;
+      await cache.put(url, await fetch(url, { mode: 'no-cors', credentials: 'omit' }));
+      kept++;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    const after = await navigator.storage.estimate();
+    say(`${kept} pictures count ${after.usage - before.usage}, each ${Math.round((after.usage - before.usage) / kept)}`);
+    say('done');
+  } catch (error) { say(`failed: ${error}`); }
+})();
+</script>

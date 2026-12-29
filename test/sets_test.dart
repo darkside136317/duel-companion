@@ -63,21 +63,23 @@ final table = () {
   _early.codes.forEach(table.addOnline);
   return table;
 }();
-final catalog = SetCatalog.build(
-  table,
-  dates: Map.from(codes['dates'] as Map),
-  cardDates: {
-    for (final c in all) c.id: [c.tcgDate, c.ocgDate, c.aeDate],
-  },
-  today: today,
-);
+late final SetCatalog catalog;
 
 CardSet set(String code, GameFormat region, [SetCatalog? from]) =>
     (from ?? catalog).sets.singleWhere(
       (s) => s.code == code && s.region == region,
     );
 
-void main() {
+Future<void> main() async {
+  catalog = await SetCatalog.build(
+    table,
+    dates: Map.from(codes['dates'] as Map),
+    cardDates: {
+      for (final c in all) c.id: [c.tcgDate, c.ocgDate, c.aeDate],
+    },
+    today: today,
+  );
+
   group('a set that is out', () {
     final pack = set('27PP', GameFormat.ocg);
     final entries = catalog.entries(pack, table);
@@ -263,7 +265,7 @@ void main() {
     });
   });
 
-  test('editions of one product are counted once', () {
+  test('editions of one product are counted once', () async {
     final table =
         CodeTable(
             sets: ['Set A', 'Set B', 'Set A +1 Bonus Pack', 'Promo'],
@@ -276,7 +278,7 @@ void main() {
           ..addCard(4, stored: ['', 'AAA-;KR;004;1;0'])
           ..addCard(5, stored: ['', 'AAA-;JP;005;1;0.1', 'AAA-;AE;005;1;'])
           ..addCard(6, stored: ['AAA-;EN;SP1;3;0']);
-    final catalog = SetCatalog.build(
+    final catalog = await SetCatalog.build(
       table,
       dates: {'tcg|Set A': '2020-01-01', 'ocg|AAA|Set B': '2019-01-01'},
     );

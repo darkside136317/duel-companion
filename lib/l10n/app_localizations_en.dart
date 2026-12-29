@@ -783,4 +783,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get formatHelp =>
       'AE is the English edition for Asia. It has a banlist and a card pool of its own.';
+
+  @override
+  String get installHint =>
+      'To use this like an app, tap Share, choose “Add to Home Screen”, and open it from the new icon. If you only use it in Safari, saved decks may be deleted after 7 days without use.';
+
+  @override
+  String get understood => 'Got it';
 }

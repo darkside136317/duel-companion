@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 
 import 'files.dart';
 import 'image_store.dart';
 import 'keep_awake.dart';
+import 'picture_source.dart';
 
 enum DownloadProblem { offline, blocked, storage }
 
@@ -107,6 +106,7 @@ class ImageDownloader extends ChangeNotifier {
     bool current() => identical(run, _run);
     try {
       await _store.fetch(id, CardImageSize.small, stillNeeded: current);
+      if (picturesFull) throw const FileSystemException('No room');
       if (!current()) return;
       done++;
       _fetched++;

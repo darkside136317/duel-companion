@@ -30,6 +30,13 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the advice for people who use Safari was read.
+  bool get installHintSeen => _prefs.getBool('installHintSeen') ?? false;
+  set installHintSeen(bool value) {
+    _prefs.setBool('installHintSeen', value);
+    notifyListeners();
+  }
+
   void _set(String key, String? value) {
     value == null ? _prefs.remove(key) : _prefs.setString(key, value);
     notifyListeners();

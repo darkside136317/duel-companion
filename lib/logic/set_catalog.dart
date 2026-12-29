@@ -87,12 +87,14 @@ class SetCatalog {
   /// one, are part of the set they come with.
   final Map<(GameFormat, String), Map<String?, String?>> _names;
 
-  factory SetCatalog.build(
+  /// This takes a while. [pause] is asked after every card whether to wait.
+  static Future<SetCatalog> build(
     CodeTable table, {
     SetDates dates = const {},
     Map<int, CardDates> cardDates = const {},
     String today = '9999',
-  }) {
+    Future<void>? Function()? pause,
+  }) async {
     // Region and code, then product name, then the cards.
     final found = <(GameFormat, String), Map<String?, Set<int>>>{};
     for (final id in table.cardIds) {
@@ -101,6 +103,7 @@ class SetCatalog {
         final products = found[(print.format, print.setCode)] ??= {};
         (products[print.set] ??= {}).add(id);
       }
+      if (pause?.call() case final turn?) await turn;
     }
 
     final sets = <CardSet>[];

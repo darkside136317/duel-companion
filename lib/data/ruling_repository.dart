@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -7,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../logic/card_codes.dart';
 import '../models/ruling.dart';
 import 'files.dart';
+import 'revisions.dart';
 
 const _base = 'https://db.ygoresources.com';
 
@@ -75,9 +75,9 @@ class RulingRepository {
       if (await stale.exists()) await stale.delete();
       // Only the first answer sets the revision. Later ones could skip over
       // changes that older cached files still need.
-      final revision = response.headers['x-cache-revision'];
+      final revision = int.tryParse(response.headers['x-cache-revision'] ?? '');
       if (revision != null && !await _revisionFile.exists()) {
-        await writeAtomically(_revisionFile, utf8.encode(revision));
+        await _saveRevision(revision);
       }
       return json;
     } catch (_) {
@@ -86,6 +86,13 @@ class RulingRepository {
       rethrow;
     }
   }
+
+  Future<void> _saveRevision(int revision) =>
+      writeAtomically(_revisionFile, utf8.encode('$revision'));
+
+  Future<http.Response> _manifest(int revision) => _client
+      .get(Uri.parse('$_base/manifest/$revision'), headers: httpHeaders)
+      .timeout(const Duration(seconds: 8));
 
   Map<String, dynamic> _decode(List<int> bytes) =>
       jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
@@ -100,11 +107,19 @@ class RulingRepository {
     final last = _lastSync;
     if (last != null && now.difference(last) < const Duration(hours: 1)) return;
     try {
-      if (!await _revisionFile.exists()) return;
+      if (!await _revisionFile.exists()) {
+        // Otherwise the first answer tells, see [_get].
+        if (kIsWeb) {
+          final known = await _manifest(knownRevision);
+          await _saveRevision(
+            await latestRevision(known, knownRevision, _manifest),
+          );
+          _lastSync = now;
+        }
+        return;
+      }
       final revision = int.parse((await _revisionFile.readAsString()).trim());
-      final response = await _client
-          .get(Uri.parse('$_base/manifest/$revision'), headers: httpHeaders)
-          .timeout(const Duration(seconds: 8));
+      final response = await _manifest(revision);
       if (response.statusCode != 200) return;
       // The answer is null when nothing changed.
       if (jsonDecode(utf8.decode(response.bodyBytes)) case {
@@ -119,10 +134,7 @@ class RulingRepository {
           }
         }
       }
-      final latest = response.headers['x-cache-revision'];
-      if (latest != null) {
-        await writeAtomically(_revisionFile, utf8.encode(latest));
-      }
+      await _saveRevision(await latestRevision(response, revision, _manifest));
       _lastSync = now;
     } catch (e) {
       debugPrint('Ruling sync skipped: $e');

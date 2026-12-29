@@ -1,0 +1,30 @@
+# Input for XcodeGen, see run.sh.
+name: WebPhone
+options:
+  bundleIdPrefix: dev.duelcompanion.webphone
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Host.swift]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+  HomeScreenTest:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [HomeScreenTest.swift]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: Host
+schemes:
+  HomeScreenTest:
+    build:
+      targets:
+        Host: all
+        HomeScreenTest: [test]
+    test:
+      targets: [HomeScreenTest]

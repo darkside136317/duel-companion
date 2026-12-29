@@ -734,4 +734,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get formatHelp =>
       'AE là bản tiếng Anh dành cho châu Á, có banlist và kho bài riêng.';
+
+  @override
+  String get installHint =>
+      'Để dùng như một app: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở bằng icon mới. Nếu chỉ mở trong Safari, deck đã lưu có thể bị xóa sau 7 ngày không dùng.';
+
+  @override
+  String get understood => 'Đã hiểu';
 }

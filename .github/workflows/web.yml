@@ -1,0 +1,81 @@
+# Builds the web version, tries it on the home screen of a simulated iPhone, and
+# publishes it at https://darkside136317.github.io/duel-companion/
+#
+# Changes on the "web" branch are tried on the iPhone, those on "master" are
+# published.
+name: Web
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, web]
+    paths-ignore: ["**.md", "android/**", "ios/**", "integration_test/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.38.3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: Check
+        run: |
+          dart analyze --fatal-infos lib test integration_test
+          flutter test --no-pub
+      - run: python3 tools/build_web.py --folder duel-companion
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+          retention-days: 7
+
+  iphone:
+    if: github.ref_name != 'master'
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: site
+      - name: Unpack and get XcodeGen
+        run: |
+          tar -xf site/artifact.tar -C site
+          rm site/artifact.tar
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
+      - run: bash tools/web_phone/run.sh site out
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: web-iphone
+          path: out
+          retention-days: 14
+
+  publish:
+    if: github.ref_name == 'master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

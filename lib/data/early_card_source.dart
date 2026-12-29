@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
-import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -160,7 +158,7 @@ final _pageFile = RegExp(r'^yugipedia(\d+)\.json$');
 /// The list names every card there is, so it is read elsewhere.
 Future<({Map<int, String> files, bool truncated})> _parseList(
   Uint8List bytes,
-) => Isolate.run(() {
+) => inBackground(() {
   final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
   return (
     files: {

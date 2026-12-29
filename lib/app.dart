@@ -13,6 +13,7 @@ import 'screens/sets/set_list_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'widgets/card_data_gate.dart';
 import 'widgets/common.dart';
+import 'widgets/install_hint.dart';
 
 class DuelCompanionApp extends StatelessWidget {
   const DuelCompanionApp({super.key});
@@ -102,18 +103,25 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
-      body: IndexedStack(
-        index: _tab,
+      body: Column(
         children: [
-          const CardDataGate(child: CardSearchScreen()),
-          // Not before it is looked at, as it fetches pictures.
-          _setsOpened
-              ? const CardDataGate(child: SetListScreen())
-              : const SizedBox.shrink(),
-          const CardDataGate(child: DeckListScreen()),
-          DuelScreen(visible: _tab == 3),
-          // Built on opening, so the storage sizes are fresh.
-          _tab == 4 ? const SettingsScreen() : const SizedBox.shrink(),
+          const InstallHint(),
+          Expanded(
+            child: IndexedStack(
+              index: _tab,
+              children: [
+                const CardDataGate(child: CardSearchScreen()),
+                // Not before it is looked at, as it fetches pictures.
+                _setsOpened
+                    ? const CardDataGate(child: SetListScreen())
+                    : const SizedBox.shrink(),
+                const CardDataGate(child: DeckListScreen()),
+                DuelScreen(visible: _tab == 3),
+                // Built on opening, so the storage sizes are fresh.
+                _tab == 4 ? const SettingsScreen() : const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

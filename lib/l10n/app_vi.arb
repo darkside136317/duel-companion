@@ -208,5 +208,7 @@
   "byNumber": "Theo số",
   "newAndReprints": "{fresh} lá mới ở {region}, {reprints} reprint",
   "banNext": "Từ {date}: {status}",
-  "formatHelp": "AE là bản tiếng Anh dành cho châu Á, có banlist và kho bài riêng."
+  "formatHelp": "AE là bản tiếng Anh dành cho châu Á, có banlist và kho bài riêng.",
+  "installHint": "Để dùng như một app: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở bằng icon mới. Nếu chỉ mở trong Safari, deck đã lưu có thể bị xóa sau 7 ngày không dùng.",
+  "understood": "Đã hiểu"
 }

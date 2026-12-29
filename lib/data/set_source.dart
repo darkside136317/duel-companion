@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +13,7 @@ import '../logic/wiki_picture.dart';
 import '../models/card.dart';
 import '../models/game_format.dart';
 import 'files.dart';
+import 'revisions.dart';
 
 const extrasAsset = 'assets/card_extras.json.gz';
 
@@ -148,7 +148,7 @@ class SetSource {
       final json =
           jsonDecode(
                 utf8.decode(
-                  gzip.decode(
+                  await gunzip(
                     asset.buffer.asUint8List(
                       asset.offsetInBytes,
                       asset.lengthInBytes,
@@ -339,7 +339,11 @@ class SetSource {
   Future<bool> _checkSets() async {
     _online = false;
     final response = await _get('$_resources/manifest/$_revision');
-    final latest = int.tryParse(response.headers['x-cache-revision'] ?? '');
+    final latest = await latestRevision(
+      response,
+      _revision!,
+      (revision) => _get('$_resources/manifest/$revision'),
+    );
     // The answer is null when nothing changed.
     if (_json(response) case {
       'data': {'idx': {'printcode': final Map<dynamic, dynamic> changed}},
@@ -350,7 +354,7 @@ class SetSource {
         ),
       );
     }
-    if (latest != null) _revision = latest;
+    _revision = latest;
     _online = true;
 
     // The card pool depends on the Asian-English sets. Of the others, only new
