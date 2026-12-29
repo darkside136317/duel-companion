@@ -70,7 +70,9 @@ jobs:
           retention-days: 14
 
   publish:
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.iphone.result != 'failure' }}
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' && (needs.iphone.result == 'success'
+      || (github.ref_name == 'master' && needs.iphone.result == 'skipped')) }}
     needs: [build, iphone]
     runs-on: ubuntu-latest
     permissions:
