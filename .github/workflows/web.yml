@@ -1,8 +1,8 @@
-# Builds the web version, tries it on the home screen of a simulated iPhone, and
-# publishes it at https://darkside136317.github.io/duel-companion/
+# Builds the web version and publishes it at
+# https://darkside136317.github.io/duel-companion/
 #
-# Changes on the "web" branch are only published when they work on the iPhone.
-# Those on "master" were tried before.
+# Changes on the "web" branch are also tried on the home screen of a simulated
+# iPhone. Publishing does not wait for that: a Mac can take long to get.
 name: Web
 
 on:
@@ -70,10 +70,7 @@ jobs:
           retention-days: 14
 
   publish:
-    if: >-
-      ${{ !cancelled() && needs.build.result == 'success' && (needs.iphone.result == 'success'
-      || (github.ref_name == 'master' && needs.iphone.result == 'skipped')) }}
-    needs: [build, iphone]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -43,9 +43,10 @@ python tools/build_web.py --folder duel-companion
 ```
 
 Kết quả nằm ở `build/web`. `--folder` là thư mục trong địa chỉ trang, bỏ đi nếu trang
-nằm ở gốc. Đẩy lên `master` thì `.github/workflows/web.yml` tự build và đăng lên
-GitHub Pages. Đẩy lên nhánh `web` thì nó thử trên Màn hình chính của iPhone giả lập
-(`tools/web_phone`), ảnh chụp nằm trong mục Artifacts.
+nằm ở gốc. Đẩy lên `master` hoặc `web` thì `.github/workflows/web.yml` chạy test,
+build rồi đăng lên GitHub Pages. Riêng nhánh `web` còn được thử trên Màn hình chính
+của iPhone giả lập (`tools/web_phone`), ảnh chụp nằm trong mục Artifacts. Phần thử
+này không chặn việc đăng.
 
 Trình duyệt không có file nên `lib/data/storage_web.dart` làm lại phần `dart:io` mà
 app dùng, lưu vào IndexedDB. `web/sw.js` giữ chính app để mở được khi mất mạng.
