@@ -101,6 +101,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
 - **Tự cập nhật.** Bản mới được tải ngầm khi mở app, lần mở sau sẽ dùng.
 - **Tải ảnh offline** chỉ hiện trên Safari. Chrome tính mỗi ảnh khoảng 8 MB vào dung
   lượng của trang nên sẽ hết chỗ; Safari chỉ tính khoảng 0,1 MB.
+- **Chữ Nhật trong ruling** cần tải font lần đầu, vài giây đầu có thể hiện ô vuông.
 - **Ảnh ngừng được lưu khi đã dùng 80% dung lượng**, để deck luôn còn chỗ lưu.
 
 ## Đã kiểm tra tới đâu
@@ -109,7 +110,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
 |---|---|
 | Test tự động | 165 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
 | iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
-| Bản web trên Chrome | Đi qua mọi tab, cỡ iPhone 17 và iPhone SE, cả khi mất mạng |
+| Bản web trên Chrome | Đi qua mọi tab, cỡ iPhone 17 và iPhone SE, cả khi mất mạng; đã thử lại trên địa chỉ thật |
 | Bản web trên Safari (iPhone 17 giả lập) | Trang mở được, thêm được icon vào Màn hình chính; chưa đi qua các màn hình |
 | BlueStacks (Android 9) | Bản 1.4.1 chạy tốt, không văng |
 | realme 5s (Android 10) | Mới thử bản 1.0.0 đầu tiên; các bản sau chưa thử |
