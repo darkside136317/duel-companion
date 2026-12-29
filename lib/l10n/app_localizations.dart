@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupBody.
   ///
   /// In en, this message translates to:
-  /// **'The app downloads every card once (about 4 MB). After that, search, decks and duel tools work offline.'**
+  /// **'You only do this once, and it uses about 4 MB of data. After that you can look up cards, build decks and track life points without a connection.'**
   String get setupBody;
 
   /// No description provided for @setupButton.
@@ -182,22 +182,40 @@ abstract class AppLocalizations {
   /// **'Download'**
   String get setupButton;
 
+  /// No description provided for @setupBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the cards ready'**
+  String get setupBusyTitle;
+
+  /// No description provided for @setupBusyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This happens only once and can take a minute or two. Keep the app open.'**
+  String get setupBusyBody;
+
   /// No description provided for @setupFailed.
   ///
   /// In en, this message translates to:
   /// **'Download failed. Check your connection and try again.'**
   String get setupFailed;
 
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the server…'**
+  String get connecting;
+
   /// No description provided for @downloading.
   ///
   /// In en, this message translates to:
-  /// **'Downloading… {mb} MB'**
-  String downloading(String mb);
+  /// **'Downloading the cards: {percent}%'**
+  String downloading(int percent);
 
   /// No description provided for @processing.
   ///
   /// In en, this message translates to:
-  /// **'Preparing cards…'**
+  /// **'Download complete. Sorting the cards…'**
   String get processing;
 
   /// No description provided for @searchHint.

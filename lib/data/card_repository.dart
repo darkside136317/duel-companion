@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,9 @@ import 'files.dart';
 import 'set_source.dart';
 
 enum CardDataStatus { loading, missing, downloading, ready }
+
+/// What a download is busy with.
+enum DownloadStep { connecting, receiving, preparing }
 
 enum UpdateResult { upToDate, updated, failed }
 
@@ -53,7 +57,10 @@ class CardRepository extends ChangeNotifier {
 
   /// Cards the last check brought in.
   int addedCards = 0;
-  int receivedBytes = 0;
+  DownloadStep step = DownloadStep.connecting;
+
+  /// How much of the download is here, from 0 to 1.
+  double received = 0;
   bool lastDownloadFailed = false;
   bool _busy = false;
   bool _oldSchema = false;
@@ -113,7 +120,7 @@ class CardRepository extends ChangeNotifier {
     if (_busy) return false;
     _busy = true;
     lastDownloadFailed = false;
-    receivedBytes = 0;
+    step = DownloadStep.connecting;
     addedCards = 0;
     if (cards.isEmpty) status = CardDataStatus.downloading;
     notifyListeners();
@@ -236,10 +243,11 @@ class CardRepository extends ChangeNotifier {
     if (_dataUrl.isNotEmpty) {
       try {
         final bytes = await _getBytes('$_dataUrl/cards.json.gz');
+        _setStep(DownloadStep.preparing);
         return await inBackground(() => _storeSlim(bytes, path));
       } catch (e) {
         debugPrint('GitHub data failed, using YGOPRODeck: $e');
-        receivedBytes = 0;
+        _setStep(DownloadStep.connecting);
       }
     }
     final latest = await _apiVersion();
@@ -249,13 +257,24 @@ class CardRepository extends ChangeNotifier {
     final limit = 1000000 + (int.tryParse(digits) ?? 0) % 1000000;
     final bytes = await _getBytes(
       '$_api/cardinfo.php?misc=yes&num=$limit&offset=0',
+      size: _apiSize,
     );
+    _setStep(DownloadStep.preparing);
     return inBackground(
       () => _storeFromApi(bytes, latest.version, latest.updated, path),
     );
   }
 
-  Future<Uint8List> _getBytes(String url) async {
+  /// Bytes of all cards once unpacked, as of December 2026. The server does not
+  /// tell, and the network carries about a seventh of that.
+  static const _apiSize = 25300000;
+
+  void _setStep(DownloadStep next) {
+    step = next;
+    notifyListeners();
+  }
+
+  Future<Uint8List> _getBytes(String url, {int? size}) async {
     final request = http.Request('GET', Uri.parse(url))
       ..headers.addAll(httpHeaders);
     final response = await _client
@@ -264,15 +283,18 @@ class CardRepository extends ChangeNotifier {
     if (response.statusCode != 200) {
       throw HttpException('HTTP ${response.statusCode}', uri: request.url);
     }
+    final total = size ?? response.contentLength ?? _apiSize;
     final buffer = BytesBuilder(copy: false);
-    var lastNotice = 0;
+    received = 0;
+    _setStep(DownloadStep.receiving);
     await for (final chunk in response.stream.timeout(
       const Duration(seconds: 40),
     )) {
       buffer.add(chunk);
-      receivedBytes = buffer.length;
-      if (receivedBytes - lastNotice > 256 * 1024) {
-        lastNotice = receivedBytes;
+      // The size is an estimate, so it is never called complete here.
+      final share = min(buffer.length / total, 0.99);
+      if (share - received >= 0.01) {
+        received = share;
         notifyListeners();
       }
     }

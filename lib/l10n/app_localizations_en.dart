@@ -46,22 +46,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupBody =>
-      'The app downloads every card once (about 4 MB). After that, search, decks and duel tools work offline.';
+      'You only do this once, and it uses about 4 MB of data. After that you can look up cards, build decks and track life points without a connection.';
 
   @override
   String get setupButton => 'Download';
+
+  @override
+  String get setupBusyTitle => 'Getting the cards ready';
+
+  @override
+  String get setupBusyBody =>
+      'This happens only once and can take a minute or two. Keep the app open.';
 
   @override
   String get setupFailed =>
       'Download failed. Check your connection and try again.';
 
   @override
-  String downloading(String mb) {
-    return 'Downloading… $mb MB';
+  String get connecting => 'Connecting to the server…';
+
+  @override
+  String downloading(int percent) {
+    return 'Downloading the cards: $percent%';
   }
 
   @override
-  String get processing => 'Preparing cards…';
+  String get processing => 'Download complete. Sorting the cards…';
 
   @override
   String get searchHint => 'Name, effect or set code';

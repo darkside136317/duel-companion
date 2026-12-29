@@ -130,7 +130,7 @@ final class HomeScreenTest: XCTestCase {
     top = size.height >= screen.height ? 0 : 62
     note("05-size", "screen \(screen) page \(size) \(now)")
 
-    tap(95, (size.height - 80) / 2 + 114, wait: 2)
+    tap(95, (size.height - 80) / 2 + 126, wait: 2)
     shot("06-download")
     wait(240) { page()["cards"] as? Bool == true }
     XCTAssertEqual(page()["cards"] as? Bool, true, "It gets the cards")
