@@ -157,6 +157,8 @@ class _FilterScreenState extends State<FilterScreen> {
       child: TextField(
         controller: c,
         keyboardType: TextInputType.number,
+        // The number keyboard of an iPhone has no key that closes it.
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(5),

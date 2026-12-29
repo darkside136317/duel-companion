@@ -1,0 +1,56 @@
+# Tries the app in an iPhone simulator, with screenshots, and builds it for real
+# iPhones. The build is not signed: signing needs an Apple account.
+#
+# A Mac costs about ten times as much as Linux, so this runs only by hand or for
+# changes on the "ios" branch.
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios]
+    paths-ignore: ["**.md", "android/**", "test/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.38.3
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Get packages
+        run: |
+          xcodebuild -version
+          flutter --version
+          flutter pub get --enforce-lockfile
+      - name: Walk through the app
+        run: bash tools/ios_tour.sh out/screenshots
+      - name: Build for iPhone
+        if: ${{ !cancelled() }}
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p out/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app out/ipa/Payload/
+          cd out/ipa
+          zip -qr DuelCompanion-unsigned.ipa Payload
+          rm -r Payload
+          ls -l
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ios
+          path: out
+          retention-days: 14
