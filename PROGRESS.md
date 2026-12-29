@@ -21,7 +21,7 @@ File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
 | Cài đặt | Android: file APK, khoảng 54 MB. iOS: IPA khoảng 9 MB, chưa ký. Web: không cần cài |
 | Quyền | Chỉ cần Internet |
 | Máy chủ riêng | Không có, app lấy dữ liệu thẳng từ các nguồn công khai |
-| Test tự động | 165, 7 test lưu trữ chạy trong trình duyệt, cùng bài chạy thử trên iPhone và iPad giả lập |
+| Test tự động | 168, 7 test lưu trữ chạy trong trình duyệt, cùng bài chạy thử trên iPhone và iPad giả lập |
 
 ## Chức năng đã có
 
@@ -108,7 +108,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
 
 | Nơi thử | Kết quả |
 |---|---|
-| Test tự động | 165 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
+| Test tự động | 168 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
 | iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
 | Bản web trên Chrome | Đi qua mọi tab, cỡ iPhone 17 và iPhone SE, cả khi mất mạng; đã thử lại trên địa chỉ thật |
 | Bản web trên Safari (iPhone 17 giả lập) | Trang mở được, thêm được icon vào Màn hình chính; chưa đi qua các màn hình |

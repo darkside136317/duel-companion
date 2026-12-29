@@ -46,22 +46,32 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupBody =>
-      'App tải toàn bộ bài một lần (khoảng 4 MB). Sau đó tìm kiếm, deck và công cụ duel chạy được khi không có mạng.';
+      'Chỉ cần tải một lần, tốn khoảng 4 MB dữ liệu mạng. Sau đó bạn tra bài, xây deck và tính LP được cả khi không có mạng.';
 
   @override
   String get setupButton => 'Tải xuống';
 
   @override
-  String get setupFailed =>
-      'Tải không thành công. Hãy kiểm tra mạng rồi thử lại.';
+  String get setupBusyTitle => 'Đang chuẩn bị dữ liệu bài';
 
   @override
-  String downloading(String mb) {
-    return 'Đang tải… $mb MB';
+  String get setupBusyBody =>
+      'Việc này chỉ làm một lần, có thể mất 1–2 phút. Hãy giữ app mở.';
+
+  @override
+  String get setupFailed =>
+      'Chưa tải được dữ liệu. Hãy kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get connecting => 'Đang kết nối tới máy chủ…';
+
+  @override
+  String downloading(int percent) {
+    return 'Đang tải danh sách bài: $percent%';
   }
 
   @override
-  String get processing => 'Đang xử lý dữ liệu…';
+  String get processing => 'Đã tải xong, đang sắp xếp bài…';
 
   @override
   String get searchHint => 'Tên hoặc nội dung hiệu ứng';

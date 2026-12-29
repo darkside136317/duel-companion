@@ -12,18 +12,21 @@
   "retry": "Try again",
   "clear": "Clear",
   "setupTitle": "Get the card data",
-  "setupBody": "The app downloads every card once (about 4 MB). After that, search, decks and duel tools work offline.",
+  "setupBody": "You only do this once, and it uses about 4 MB of data. After that you can look up cards, build decks and track life points without a connection.",
   "setupButton": "Download",
+  "setupBusyTitle": "Getting the cards ready",
+  "setupBusyBody": "This happens only once and can take a minute or two. Keep the app open.",
   "setupFailed": "Download failed. Check your connection and try again.",
-  "downloading": "Downloading… {mb} MB",
+  "connecting": "Connecting to the server…",
+  "downloading": "Downloading the cards: {percent}%",
   "@downloading": {
     "placeholders": {
-      "mb": {
-        "type": "String"
+      "percent": {
+        "type": "int"
       }
     }
   },
-  "processing": "Preparing cards…",
+  "processing": "Download complete. Sorting the cards…",
   "searchHint": "Name or effect text",
   "searchByName": "Name, effect",
   "searchByCode": "Set code",
