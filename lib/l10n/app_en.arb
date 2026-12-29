@@ -1,0 +1,547 @@
+{
+  "@@locale": "en",
+  "appTitle": "Duel Companion",
+  "tabCards": "Cards",
+  "tabDecks": "Decks",
+  "tabDuel": "Duel",
+  "tabSettings": "Settings",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "save": "Save",
+  "delete": "Delete",
+  "retry": "Try again",
+  "clear": "Clear",
+  "setupTitle": "Get the card data",
+  "setupBody": "The app downloads every card once (about 4 MB). After that, search, decks and duel tools work offline.",
+  "setupButton": "Download",
+  "setupFailed": "Download failed. Check your connection and try again.",
+  "downloading": "Downloading… {mb} MB",
+  "@downloading": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "processing": "Preparing cards…",
+  "searchHint": "Name or effect text",
+  "searchByName": "Name, effect",
+  "searchByCode": "Set code",
+  "codeHint": "E.g. LOB-001, RA01-JP008",
+  "closeMatches": "Nothing matches \"{query}\" exactly. These names are close:",
+  "@closeMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noCodeResults": "No code starts like that. Try the first part of a code, such as LOB, or the 8-digit passcode.",
+  "codes": "Set codes",
+  "noCodes": "No set codes are known for this card. Upcoming cards usually get theirs after release.",
+  "codesMayMiss": "This is the list stored in the app. Newer codes and release dates are added when you are online.",
+  "offlineImages": "Offline images",
+  "download": "Download",
+  "downloadImages": "Download offline images",
+  "stopDownload": "Stop",
+  "offlineProgress": "{done} of {total} images",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineLeft": "about {size} MB left",
+  "@offlineLeft": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineTime": "about {time} left",
+  "@offlineTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineComplete": "Every card has its image. They work without a connection.",
+  "offlineConfirm": "This downloads the images of {count} cards, about {size} MB. Use Wi-Fi and keep the app open. You can stop and carry on later.",
+  "@offlineConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineKeepOpen": "Keep the app open. You can use the rest of it meanwhile.",
+  "offlineStopped": "Stopped because the connection was lost. Downloaded images are kept.",
+  "offlineBlocked": "The image server is refusing downloads for now. Try again in an hour or more.",
+  "offlineNoSpace": "Images cannot be saved. The phone may be out of space.",
+  "offlineFailed": "{count, plural, =1{1 image} other{{count} images}} could not be downloaded. Download again to retry.",
+  "@offlineFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noResults": "No cards match. Try fewer words or clear the filters.",
+  "filters": "Filters",
+  "apply": "Show results",
+  "sortBy": "Sort by",
+  "sortNewest": "Latest reveals",
+  "upcoming": "Coming {date}",
+  "@upcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newCards": "{count, plural, =1{1 new card added.} other{{count} new cards added.}}",
+  "@newCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataDate": "Data from {date}",
+  "@dataDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyCount": "{count, plural, =1{Plus 1 newly revealed card} other{Plus {count} newly revealed cards}} from YAML Yugi (checked {date})",
+  "@earlyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyCard": "This card was only just revealed. Its name and effect are unofficial translations and can still change. The image is from Yugipedia. If there is none yet, the app adds it later.",
+  "upcomingUndated": "Coming, date not known yet",
+  "sortRelevance": "Best match",
+  "sortName": "Name",
+  "sortLevel": "Level / Rank / Link",
+  "cardKind": "Card type",
+  "all": "All",
+  "monster": "Monster",
+  "spell": "Spell",
+  "trap": "Trap",
+  "monsterFrame": "Monster frame",
+  "ability": "Ability",
+  "spellTrapType": "Spell/Trap type",
+  "attribute": "Attribute",
+  "monsterRace": "Monster type",
+  "archetype": "Archetype",
+  "levelRange": "Level / Rank / Link",
+  "from": "From",
+  "to": "To",
+  "banStatus": "Banlist status",
+  "releasedOnly": "Only cards released in {format}",
+  "@releasedOnly": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "forbidden": "Forbidden",
+  "limited": "Limited",
+  "semiLimited": "Semi-Limited",
+  "unlimited": "Unlimited",
+  "notReleased": "Not released",
+  "cardInfo": "Card",
+  "rulings": "Rulings",
+  "passcode": "Passcode",
+  "treatedAs": "Always treated as \"{name}\"",
+  "@treatedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addToDeck": "Add to deck",
+  "addedToDeck": "Added to {deck}",
+  "@addedToDeck": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyThree": "{deck} already has 3 copies",
+  "@alreadyThree": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "copyText": "Copy card text",
+  "copied": "Copied",
+  "noRulingId": "This card has no entry in the ruling database yet.",
+  "noRulings": "No rulings are recorded for this card.",
+  "rulingsFailed": "Could not load the rulings. They need a connection the first time.",
+  "qaFailed": "Could not load this question.",
+  "cardNotes": "Notes on this card",
+  "qaTitle": "Q&A ({count})",
+  "@qaTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "question": "Question",
+  "answer": "Answer",
+  "japaneseOnly": "Japanese only",
+  "showMore": "Show more ({count} left)",
+  "@showMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulingSource": "Source: YGOResources, from the official OCG database. TCG rulings can differ.",
+  "newDeck": "New deck",
+  "deckName": "Deck name",
+  "importYdk": "Import .ydk",
+  "noDecks": "No decks yet. Create one or import a .ydk file.",
+  "rename": "Rename",
+  "duplicate": "Duplicate",
+  "copyOf": "{name} (copy)",
+  "@copyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDeckTitle": "Delete \"{name}\"?",
+  "@deleteDeckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDeckBody": "This cannot be undone.",
+  "importEmpty": "This file has no deck in it.",
+  "importUnknown": "{count, plural, =1{1 card was not recognized and was skipped.} other{{count} cards were not recognized and were skipped.}}",
+  "@importUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Could not read this file.",
+  "exportFailed": "Could not export the deck.",
+  "shareYdk": "Share .ydk",
+  "saveYdk": "Save .ydk to phone",
+  "saved": "Saved",
+  "testHand": "Test hand",
+  "drawAgain": "Draw again",
+  "emptyMain": "Add cards to the Main Deck first.",
+  "addCards": "Add cards",
+  "addToMain": "Main/Extra",
+  "addToSide": "Side",
+  "moveToSide": "Move one to Side",
+  "moveToMain": "Move one out of Side",
+  "viewCard": "View card",
+  "emptySection": "Empty",
+  "deckLegal": "Legal in {format}",
+  "@deckLegal": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "deckIssues": "{count, plural, =1{1 problem} other{{count} problems}} in {format}",
+  "@deckIssues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "issueMainSmall": "Main Deck has {count, plural, =1{1 card} other{{count} cards}}, needs at least {limit}",
+  "@issueMainSmall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "issueTooLarge": "{section} Deck has {count} cards, at most {limit}",
+  "@issueTooLarge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "issueForbidden": "{name} is Forbidden",
+  "@issueForbidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "issueCopies": "{name}: {count} copies, at most {limit}",
+  "@issueCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "issueNotReleased": "{name} is not released in this format",
+  "@issueNotReleased": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "issueUnknown": "Unknown card {name}",
+  "@issueUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "you": "You",
+  "opponent": "Opponent",
+  "undo": "Undo",
+  "history": "History",
+  "noHistory": "No changes yet.",
+  "diceAndCoins": "Dice and coins",
+  "newDuel": "New duel ({lp} LP)",
+  "@newDuel": {
+    "placeholders": {
+      "lp": {
+        "type": "int"
+      }
+    }
+  },
+  "newDuelTitle": "Start a new duel?",
+  "newDuelBody": "LP, history and clock will be reset.",
+  "start": "Start",
+  "flipOpponent": "Turn the opponent's side around",
+  "startClock": "Start clock",
+  "pauseClock": "Pause clock",
+  "halve": "Halve LP",
+  "lose": "Lose LP",
+  "gain": "Gain LP",
+  "setLp": "Set LP",
+  "backspace": "Delete digit",
+  "dice": "Dice",
+  "coins": "Coins",
+  "roll": "Roll",
+  "flip": "Flip",
+  "total": "Total: {count}",
+  "@total": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headsTails": "Heads {heads}, tails {tails}",
+  "@headsTails": {
+    "placeholders": {
+      "heads": {
+        "type": "int"
+      },
+      "tails": {
+        "type": "int"
+      }
+    }
+  },
+  "heads": "Heads",
+  "tails": "Tails",
+  "howMany": "How many",
+  "language": "Language",
+  "followPhone": "Same as phone",
+  "theme": "Theme",
+  "light": "Light",
+  "dark": "Dark",
+  "defaultFormat": "Default format",
+  "cardData": "Card data",
+  "dataVersion": "Version {version}, {count} cards",
+  "@dataVersion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkUpdate": "Check for updates",
+  "upToDate": "Card data is up to date.",
+  "updated": "Card data was updated.",
+  "updateFailed": "Could not update. Check your connection.",
+  "storage": "Storage",
+  "images": "Card images",
+  "savedRulings": "Saved rulings",
+  "clearTitle": "Clear this data?",
+  "clearBody": "It will be downloaded again when you need it.",
+  "about": "About",
+  "credits": "Card data, card images and set images: YGOPRODeck. Rulings and set contents: YGOResources. Set codes, rarities, the AE banlist and just revealed cards: YAML Yugi, Yugipedia. Images of just revealed cards: Yugipedia. Rarities and dates of older sets: YGOJSON.",
+  "disclaimer": "Unofficial fan app. Yu-Gi-Oh! and its card text and images belong to Konami.",
+  "licenses": "Open-source licenses",
+  "tabSets": "Sets",
+  "sortReleased": "Latest releases",
+  "setSearchHint": "Set name or code, e.g. PASO",
+  "setsUpcoming": "Coming soon",
+  "setsUndated": "Release date not known",
+  "setsReleased": "Released",
+  "setCount": "{count, plural, one{1 set} other{{count} sets}}",
+  "@setCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smallSets": "With 1–2 card sets",
+  "closeSets": "No set matches \"{query}\" exactly. These names are close:",
+  "@closeSets": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noSets": "No set matches. Try a part of the name, or a code such as PASO.",
+  "setProgress": "{known}/{total} cards known (estimate)",
+  "@setProgress": {
+    "placeholders": {
+      "known": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setEstimate": "A ? marks a number that is not revealed yet. The total is an estimate.",
+  "noRarities": "The data source has no rarities for this set yet.",
+  "rarityUnknown": "Rarity not known",
+  "notRevealed": "Not revealed yet",
+  "allNumbers": "All numbers",
+  "mainPart": "Main part",
+  "numberUnknown": "Number not known yet",
+  "effectUnknown": "Its effect is not known yet.",
+  "partOf": "Part {part}",
+  "@partOf": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "viewList": "Show as a list",
+  "viewGrid": "Show as a grid",
+  "newInSet": "New",
+  "reprint": "Reprint",
+  "byRarity": "By rarity",
+  "byNumber": "By number",
+  "newAndReprints": "{fresh} new in the {region}, {reprints} reprints",
+  "@newAndReprints": {
+    "placeholders": {
+      "fresh": {
+        "type": "int"
+      },
+      "region": {
+        "type": "String"
+      },
+      "reprints": {
+        "type": "int"
+      }
+    }
+  },
+  "banNext": "From {date}: {status}",
+  "@banNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "formatHelp": "AE is the English edition for Asia. It has a banlist and a card pool of its own."
+}

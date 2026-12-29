@@ -1,0 +1,31 @@
+# Publishes the card data the app downloads, as files on the "data" release.
+name: Card data
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: card-data
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build when YGOPRODeck has a new version
+        run: |
+          current=$(gh release download data --pattern version.json --output - 2>/dev/null | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+          python3 tools/build_data.py out --current "$current"
+      - name: Publish
+        if: hashFiles('out/version.json') != ''
+        run: |
+          gh release view data >/dev/null 2>&1 || gh release create data --title "Card data" --notes "Card data for the app, updated automatically." --latest=false
+          # version.json goes last, so the app never sees a version it cannot get.
+          gh release upload data out/cards.json.gz --clobber
+          gh release upload data out/version.json --clobber
