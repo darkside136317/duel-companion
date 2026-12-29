@@ -1,8 +1,8 @@
 # Builds the web version, tries it on the home screen of a simulated iPhone, and
 # publishes it at https://darkside136317.github.io/duel-companion/
 #
-# Changes on the "web" branch are tried on the iPhone, those on "master" are
-# published.
+# Changes on the "web" branch are only published when they work on the iPhone.
+# Those on "master" were tried before.
 name: Web
 
 on:
@@ -58,17 +58,20 @@ jobs:
           tar -xf site/artifact.tar -C site
           rm site/artifact.tar
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
-      - run: bash tools/web_phone/run.sh site out
+      - run: bash tools/web_phone/run.sh site
+        timeout-minutes: 18
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: always()
         with:
           name: web-iphone
-          path: out
+          path: |
+            /tmp/web_phone/shots
+            /tmp/web_phone/*.txt
           retention-days: 14
 
   publish:
-    if: github.ref_name == 'master'
-    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.iphone.result != 'failure' }}
+    needs: [build, iphone]
     runs-on: ubuntu-latest
     permissions:
       pages: write

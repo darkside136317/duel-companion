@@ -1,7 +1,9 @@
 # Duel Companion: thông tin và tiến độ
 
-Cập nhật: 29/12/2026. Phiên bản hiện tại: **1.4.1** (build 7) cho Android. Bản iOS
-đã chạy được trên iPhone và iPad giả lập, chưa cài lên máy thật.
+Cập nhật: 29/12/2026. Phiên bản hiện tại: **1.4.1** (build 7) cho Android. iPhone
+dùng **bản web**, thêm vào Màn hình chính từ Safari:
+https://darkside136317.github.io/duel-companion/. Bản IPA cho iOS đã chạy được trên
+iPhone và iPad giả lập, chưa ký.
 
 Cách build, nguồn dữ liệu và sơ đồ mã nguồn nằm trong [README.md](README.md).
 File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
@@ -12,13 +14,14 @@ File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
 |---|---|
 | Android | Android 7 trở lên (minSdk 24, targetSdk 36), gồm Android 10 |
 | iOS | iOS 14 trở lên, iPhone và iPad |
+| Web | Trình duyệt mới; trên iPhone nên dùng iOS 17 trở lên |
 | Mã app | `dev.duelcompanion.duel_companion` (Android), `dev.duelcompanion.duelCompanion` (iOS) |
 | Công nghệ | Flutter 3.38.3, Dart 3.10.1 |
 | Ngôn ngữ | Tiếng Việt, tiếng Anh |
-| Cài đặt | Android: file APK, khoảng 54 MB. iOS: IPA khoảng 9 MB, chưa ký |
+| Cài đặt | Android: file APK, khoảng 54 MB. iOS: IPA khoảng 9 MB, chưa ký. Web: không cần cài |
 | Quyền | Chỉ cần Internet |
 | Máy chủ riêng | Không có, app lấy dữ liệu thẳng từ các nguồn công khai |
-| Test tự động | 159, cùng một bài chạy thử trên iPhone và iPad giả lập |
+| Test tự động | 165, 7 test lưu trữ chạy trong trình duyệt, cùng bài chạy thử trên iPhone và iPad giả lập |
 
 ## Chức năng đã có
 
@@ -85,14 +88,14 @@ Dùng chung toàn bộ giao diện và dữ liệu với bản Android. Phần l
 - Bàn phím số của iPhone không có nút đóng, nên chạm ra ngoài ô là bàn phím đóng.
 - App chỉ hiển thị màn hình dọc.
 
-Tài khoản GitHub Free có 12 USD mỗi tháng cho Actions, máy Mac tốn 0,062 USD mỗi
-phút. Một lượt thử đầy đủ mất khoảng 15 phút, tức gần 1 USD.
+Repo để public nên GitHub không tính tiền các lượt chạy trên máy Mac. Một lượt thử
+đầy đủ mất khoảng 15 phút.
 
 ## Đã kiểm tra tới đâu
 
 | Nơi thử | Kết quả |
 |---|---|
-| Test tự động | 159 test đạt |
+| Test tự động | 165 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
 | iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
 | BlueStacks (Android 9) | Bản 1.4.1 chạy tốt, không văng |
 | realme 5s (Android 10) | Mới thử bản 1.0.0 đầu tiên; các bản sau chưa thử |
@@ -119,15 +122,15 @@ phút. Một lượt thử đầy đủ mất khoảng 15 phút, tức gần 1 U
 ## Việc tiếp theo
 
 - [ ] Thử bản 1.4.1 trên điện thoại Android 10, cả khi tắt mạng.
-- [ ] Chọn cách cài bản iOS: ký bằng Apple ID miễn phí (phải cài lại mỗi 7 ngày)
-      hoặc Apple Developer (99 USD mỗi năm, chia sẻ qua TestFlight).
-- [ ] Thử bản iOS trên iPhone thật.
+- [ ] Thử bản web trên iPhone thật.
+- [ ] Tùy chọn: ký bản IPA bằng Apple ID miễn phí (phải cài lại mỗi 7 ngày) hoặc
+      Apple Developer (99 USD mỗi năm, chia sẻ qua TestFlight).
 - [ ] Tạo keystore riêng trước khi chia sẻ rộng. APK đang ký bằng debug key; đổi
       key sau này thì người dùng phải gỡ app cài lại và mất deck.
 - [ ] Tìm nguồn foil cho set AE mới.
 - [ ] Thêm thông tin liên hệ công khai vào `httpHeaders` khi có, để Yugipedia
       không chặn.
-- [ ] Tùy chọn: lấy dữ liệu bài từ GitHub (`DATA_URL`). Cần repo public.
+- [ ] Tùy chọn: lấy dữ liệu bài từ GitHub (`DATA_URL`).
 
 ## Lưu ý khi sửa code
 
@@ -139,4 +142,9 @@ phút. Một lượt thử đầy đủ mất khoảng 15 phút, tức gần 1 U
   (`lib/data/early_card_source.dart`).
 - Trang wiki và API của Yugipedia từ chối đọc tự động, chỉ dùng máy chủ ảnh.
 - Không lấy dữ liệu từ MyCard (moecube.com, moenext.com): `robots.txt` của họ cấm.
+- Repo là public: không đưa mật khẩu, khóa ký hay thông tin cá nhân vào.
+- Không dùng `dart:io` trực tiếp trong `lib` (trừ file `*_device.dart`), hãy dùng
+  `lib/data/files.dart` để bản web cũng chạy được.
+- Việc nặng thì chạy trong `inBackground` và gọi `pause()` trong vòng lặp. Trình
+  duyệt không có luồng riêng, thiếu nó thì màn hình bị khựng.
 - Không đưa email hay thông tin cá nhân vào `User-Agent`.

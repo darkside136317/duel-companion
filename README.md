@@ -1,9 +1,14 @@
 # Duel Companion
 
 App cho người chơi Yu-Gi-Oh!: tra card text, xem ruling, tìm kiếm, xem set theo
-foil, build deck TCG/OCG/AE, tính LP, tung xúc xắc và đồng xu. Chạy trên Android 7
-trở lên; bản iOS (iOS 14 trở lên) đang thử trên iPhone giả lập.
-Giao diện tiếng Việt và tiếng Anh.
+foil, build deck TCG/OCG/AE, tính LP, tung xúc xắc và đồng xu. Giao diện tiếng Việt
+và tiếng Anh.
+
+- **Android 7 trở lên:** file APK.
+- **iPhone, iPad, máy tính:** bản web ở
+  https://darkside136317.github.io/duel-companion/. Trên iPhone, mở bằng Safari,
+  bấm Chia sẻ, chọn "Thêm vào MH chính" rồi mở bằng icon mới.
+- **iOS 14 trở lên:** bản IPA, mới thử trên iPhone giả lập và chưa ký.
 
 Tính năng, lịch sử phiên bản và việc còn lại: [PROGRESS.md](PROGRESS.md).
 
@@ -30,6 +35,20 @@ chụp và file IPA nằm trong mục Artifacts của lượt chạy.
 
 IPA này chưa ký nên chưa cài lên iPhone được. Muốn cài phải ký bằng một tài khoản
 Apple.
+
+### Web
+
+```powershell
+python tools/build_web.py --folder duel-companion
+```
+
+Kết quả nằm ở `build/web`. `--folder` là thư mục trong địa chỉ trang, bỏ đi nếu trang
+nằm ở gốc. Đẩy lên `master` thì `.github/workflows/web.yml` tự build và đăng lên
+GitHub Pages. Đẩy lên nhánh `web` thì nó thử trên Màn hình chính của iPhone giả lập
+(`tools/web_phone`), ảnh chụp nằm trong mục Artifacts.
+
+Trình duyệt không có file nên `lib/data/storage_web.dart` làm lại phần `dart:io` mà
+app dùng, lưu vào IndexedDB. `web/sw.js` giữ chính app để mở được khi mất mạng.
 
 ## Dữ liệu
 
@@ -58,10 +77,12 @@ App tự chuyển về YGOPRODeck khi không tải được từ GitHub.
 ## Mã nguồn
 
 - `lib/logic`: tìm kiếm, luật deck, `.ydk`, LP. Không phụ thuộc giao diện.
-- `lib/data`: tải và lưu dữ liệu.
+- `lib/data`: tải và lưu dữ liệu. File `*_device.dart` dùng cho Android và iOS,
+  `*_web.dart` dùng cho trình duyệt.
 - `lib/screens`, `lib/widgets`: giao diện.
 - `lib/l10n/*.arb`: chuỗi giao diện. Chạy `flutter gen-l10n` sau khi sửa.
 - `tools/ios_tour.sh`: chạy thử trên iPhone giả lập và chụp màn hình (máy Mac).
+- `tools/web_phone/run.sh`: thử bản web trên iPhone giả lập (máy Mac).
 - `tools/build_data.py`: tạo dữ liệu cho GitHub, phải khớp với `slimFromApi`
   trong `lib/models/card.dart`.
 - `tools/fetch_sets.py`: ghi `tools/set_facts.json`, gồm set AE và ngày phát hành

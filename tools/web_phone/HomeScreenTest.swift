@@ -61,7 +61,13 @@ final class HomeScreenTest: XCTestCase {
     XCUIDevice.shared.press(.home)
     wait(2)
     let icon = board.icons["Duel Companion"]
-    if !icon.waitForExistence(timeout: 3) { board.swipeLeft() }
+    _ = icon.waitForExistence(timeout: 10)
+    // New icons go to the next page when the first one is full.
+    for _ in 0..<3 where !icon.isHittable {
+      board.swipeLeft()
+      wait(1.5)
+    }
+    shot("05-icon")
     icon.tap()
   }
 
@@ -97,10 +103,12 @@ final class HomeScreenTest: XCTestCase {
       wait(1)
     }
     add.tap()
-    wait(3)
+    let confirm = safari.buttons["Add"]
+    wait(20) { confirm.exists && confirm.isEnabled }
+    wait(1)
     shot("04-add")
     note("04-add", safari.debugDescription)
-    find(safari, ["Add"]).tap()
+    confirm.tap()
     wait(3)
 
     try? FileManager.default.removeItem(at: folder.appendingPathComponent("page.json"))
@@ -110,6 +118,7 @@ final class HomeScreenTest: XCTestCase {
     shot("05-app")
     note("05-app", "\(web.state.rawValue)\n\(web.debugDescription)")
     let now = page()
+    XCTAssertEqual(now["standalone"] as? Bool, true, "It opens as an app")
     let screen = XCUIScreen.main.screenshot().image.size
     size = CGSize(width: now["width"] as? Double ?? 402, height: now["height"] as? Double ?? 778)
     // Without a full-screen page, the clock stays above it.
@@ -119,6 +128,7 @@ final class HomeScreenTest: XCTestCase {
     tap(95, (size.height - 80) / 2 + 114, wait: 2)
     shot("06-download")
     wait(240) { page()["cards"] as? Bool == true }
+    XCTAssertEqual(page()["cards"] as? Bool, true, "It gets the cards")
     wait(10)
     shot("07-cards")
 
@@ -148,6 +158,7 @@ final class HomeScreenTest: XCTestCase {
       .firstMatch.tap()
     wait(3)
     shot("15-deck")
+    XCTAssertEqual(page()["decks"] as? Int, 1, "It keeps the deck")
     tap(28, 28)
 
     openTab(3)

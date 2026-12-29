@@ -10,7 +10,6 @@ import http.server
 import json
 import pathlib
 import sys
-import threading
 import time
 
 BUILD = pathlib.Path(sys.argv[1])
@@ -21,7 +20,6 @@ TYPES = {
     '.wasm': 'application/wasm', '.png': 'image/png', '.otf': 'font/otf',
 }
 REPORT = (pathlib.Path(__file__).parent / 'report.js').read_text()
-PROBE = (pathlib.Path(__file__).parent / 'probe.html').read_bytes()
 start = time.time()
 
 
@@ -39,8 +37,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0]
-        if path == '/probe.html':
-            return self.answer(PROBE, 'text/html')
         if (OUT / 'closed').exists() or not path.startswith(PREFIX):
             return self.send_error(503)
         file = BUILD / (path[len(PREFIX):] or 'index.html')
@@ -62,9 +58,4 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def serve(port):
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
-
-
-threading.Thread(target=serve, args=(8001,), daemon=True).start()
-serve(8000)
+http.server.ThreadingHTTPServer(('127.0.0.1', 8000), Handler).serve_forever()
