@@ -6,17 +6,17 @@ import '../../data/deck_repository.dart';
 import '../../data/settings.dart';
 import '../../logic/deck_validator.dart';
 import '../../models/deck.dart';
+import '../../widgets/card_image.dart';
 import '../../widgets/common.dart';
+import '../../widgets/two_pane.dart';
 import 'deck_editor_screen.dart';
 import 'deck_files.dart';
 
 class DeckListScreen extends StatelessWidget {
   const DeckListScreen({super.key});
 
-  void _open(BuildContext context, Deck deck) => Navigator.push(
-    context,
-    MaterialPageRoute<void>(builder: (_) => DeckEditorScreen(deck)),
-  );
+  void _open(BuildContext context, Deck deck) =>
+      openPage(context, DeckEditorScreen(deck), item: deck.id);
 
   Future<void> _create(BuildContext context) async {
     final repo = context.read<DeckRepository>();
@@ -67,26 +67,98 @@ class DeckListScreen extends StatelessWidget {
                   cards.byId,
                   byName: cards.byName,
                 ).isEmpty;
-                return ListTile(
-                  title: Text(deck.name),
-                  subtitle: Text(
-                    '${deck.format.label} · Main ${deck.main.length} · '
-                    'Extra ${deck.extra.length} · Side ${deck.side.length}',
-                  ),
-                  leading: Icon(
-                    legal ? Icons.check_circle : Icons.error_outline,
-                    color: legal
-                        ? context.colors.primary
-                        : context.colors.error,
-                    semanticLabel: legal
-                        ? l.deckLegal(deck.format.label)
-                        : null,
-                  ),
+                return _DeckTile(
+                  key: ValueKey(deck.id),
+                  deck: deck,
+                  legal: legal,
                   onTap: () => _open(context, deck),
-                  trailing: DeckMenu(deck),
                 );
               },
             ),
+    );
+  }
+}
+
+class _DeckTile extends StatelessWidget {
+  const _DeckTile({
+    super.key,
+    required this.deck,
+    required this.legal,
+    required this.onTap,
+  });
+  final Deck deck;
+  final bool legal;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cards = context.read<CardRepository>();
+    // The first Extra Deck card says the most about a deck.
+    final cover = [
+      ...deck.extra,
+      ...deck.main,
+    ].map(cards.byId).nonNulls.firstOrNull;
+    return Material(
+      color: isOpenBeside(context, deck.id)
+          ? context.colors.secondaryContainer
+          : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 47,
+                height: 68,
+                child: cover != null
+                    ? CardImage(cover, showName: false)
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: context.colors.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Icon(
+                          Icons.style,
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deck.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${deck.format.label} · Main ${deck.main.length} · '
+                      'Extra ${deck.extra.length} · Side ${deck.side.length}',
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                legal ? Icons.check_circle : Icons.error_outline,
+                size: 20,
+                color: legal ? context.colors.primary : context.colors.error,
+                semanticLabel: legal ? l.deckLegal(deck.format.label) : null,
+              ),
+              DeckMenu(deck),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

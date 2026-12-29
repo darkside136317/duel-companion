@@ -14,6 +14,7 @@ import 'screens/settings/settings_screen.dart';
 import 'widgets/card_data_gate.dart';
 import 'widgets/common.dart';
 import 'widgets/install_hint.dart';
+import 'widgets/two_pane.dart';
 
 class DuelCompanionApp extends StatelessWidget {
   const DuelCompanionApp({super.key});
@@ -102,64 +103,114 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 600;
+    // The page keeps its place in the row, and with it what was typed, when a
+    // window changes its size.
     return Scaffold(
-      body: Column(
+      body: Row(
         children: [
-          const InstallHint(),
+          if (wide) _rail(size),
           Expanded(
-            child: IndexedStack(
-              index: _tab,
+            key: const ValueKey('page'),
+            child: Column(
               children: [
-                const CardDataGate(child: CardSearchScreen()),
-                // Not before it is looked at, as it fetches pictures.
-                _setsOpened
-                    ? const CardDataGate(child: SetListScreen())
-                    : const SizedBox.shrink(),
-                const CardDataGate(child: DeckListScreen()),
-                DuelScreen(visible: _tab == 3),
-                // Built on opening, so the storage sizes are fresh.
-                _tab == 4 ? const SettingsScreen() : const SizedBox.shrink(),
+                const InstallHint(),
+                Expanded(
+                  child: IndexedStack(
+                    index: _tab,
+                    children: [
+                      CardDataGate(
+                        child: TwoPane(
+                          list: const CardSearchScreen(),
+                          hint: l.pickCard,
+                          icon: Icons.touch_app_outlined,
+                        ),
+                      ),
+                      // Not before it is looked at, as it fetches pictures.
+                      _setsOpened
+                          ? CardDataGate(
+                              child: TwoPane(
+                                list: const SetListScreen(),
+                                hint: l.pickSet,
+                                icon: Icons.inventory_2_outlined,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                      CardDataGate(
+                        child: TwoPane(
+                          list: const DeckListScreen(),
+                          hint: l.pickDeck,
+                          icon: Icons.style_outlined,
+                        ),
+                      ),
+                      DuelScreen(visible: _tab == 3),
+                      // Built on opening, so the storage sizes are fresh.
+                      _tab == 4
+                          ? const SettingsScreen()
+                          : const SizedBox.shrink(),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          FocusManager.instance.primaryFocus?.unfocus();
-          setState(() {
-            _tab = i;
-            _setsOpened |= i == 1;
-          });
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.search),
-            label: l.tabCards,
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final (icon, selected, label) in _destinations(l))
+                  NavigationDestination(
+                    icon: Icon(icon),
+                    selectedIcon: Icon(selected),
+                    label: label,
+                  ),
+              ],
+            ),
+    );
+  }
+
+  void _select(int tab) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _tab = tab;
+      _setsOpened |= tab == 1;
+    });
+  }
+
+  List<(IconData, IconData, String)> _destinations(AppLocalizations l) => [
+    (Icons.search, Icons.search, l.tabCards),
+    (Icons.inventory_2_outlined, Icons.inventory_2, l.tabSets),
+    (Icons.style_outlined, Icons.style, l.tabDecks),
+    (Icons.calculate_outlined, Icons.calculate, l.tabDuel),
+    (Icons.settings_outlined, Icons.settings, l.tabSettings),
+  ];
+
+  Widget _rail(Size size) {
+    final extended = size.width >= 1200;
+    return NavigationRail(
+      selectedIndex: _tab,
+      onDestinationSelected: _select,
+      scrollable: true,
+      extended: extended,
+      minExtendedWidth: 200,
+      // A phone on its side has no height for the names.
+      labelType: extended || size.height < 480
+          ? NavigationRailLabelType.none
+          : NavigationRailLabelType.all,
+      backgroundColor: context.colors.surfaceContainer,
+      destinations: [
+        for (final (icon, selected, label) in _destinations(context.l10n))
+          NavigationRailDestination(
+            icon: Icon(icon),
+            selectedIcon: Icon(selected),
+            label: Text(label),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.inventory_2_outlined),
-            selectedIcon: const Icon(Icons.inventory_2),
-            label: l.tabSets,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.style_outlined),
-            selectedIcon: const Icon(Icons.style),
-            label: l.tabDecks,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.calculate_outlined),
-            selectedIcon: const Icon(Icons.calculate),
-            label: l.tabDuel,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l.tabSettings,
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

@@ -48,17 +48,43 @@ class _DuelScreenState extends State<DuelScreen> {
     final flip = context.select<Settings, bool>((s) => s.flipOpponent);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: RotatedBox(
-                quarterTurns: flip ? 2 : 0,
-                child: const _PlayerPanel(1),
-              ),
-            ),
-            _ControlBar(visible: widget.visible),
-            const Expanded(child: _PlayerPanel(0)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, size) {
+            // Wide screens stand on a desk, so both players read them from the
+            // same side.
+            final sideBySide = size.maxWidth > size.maxHeight;
+            final bar = _ControlBar(
+              visible: widget.visible,
+              canFlip: !sideBySide,
+            );
+            if (sideBySide) {
+              return Column(
+                children: [
+                  const Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(child: _PlayerPanel(0)),
+                        Expanded(child: _PlayerPanel(1)),
+                      ],
+                    ),
+                  ),
+                  bar,
+                ],
+              );
+            }
+            return Column(
+              children: [
+                Expanded(
+                  child: RotatedBox(
+                    quarterTurns: flip ? 2 : 0,
+                    child: const _PlayerPanel(1),
+                  ),
+                ),
+                bar,
+                const Expanded(child: _PlayerPanel(0)),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -160,8 +186,9 @@ class _PlayerPanel extends StatelessWidget {
 }
 
 class _ControlBar extends StatelessWidget {
-  const _ControlBar({required this.visible});
+  const _ControlBar({required this.visible, required this.canFlip});
   final bool visible;
+  final bool canFlip;
 
   @override
   Widget build(BuildContext context) {
@@ -217,11 +244,12 @@ class _ControlBar extends StatelessWidget {
                     },
                     child: Text(l.newDuel(lp)),
                   ),
-                CheckedPopupMenuItem(
-                  checked: settings.flipOpponent,
-                  value: () => settings.flipOpponent = !settings.flipOpponent,
-                  child: Text(l.flipOpponent),
-                ),
+                if (canFlip)
+                  CheckedPopupMenuItem(
+                    checked: settings.flipOpponent,
+                    value: () => settings.flipOpponent = !settings.flipOpponent,
+                    child: Text(l.flipOpponent),
+                  ),
               ],
             ),
           ],

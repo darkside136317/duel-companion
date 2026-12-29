@@ -1,7 +1,7 @@
 name: duel_companion
 description: "Yu-Gi-Oh! card lookup, rulings, deck builder and duel tools."
 publish_to: 'none'
-version: 1.4.1+7
+version: 1.5.0+8
 
 environment:
   sdk: ^3.10.1

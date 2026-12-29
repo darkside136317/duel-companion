@@ -11,15 +11,11 @@ import '../../widgets/card_image.dart';
 import '../../widgets/card_tile.dart';
 import '../../widgets/common.dart';
 import '../../widgets/set_image.dart';
+import '../../widgets/two_pane.dart';
 import '../cards/card_detail_screen.dart';
 
-void openSet(BuildContext context, CardSet set) {
-  FocusManager.instance.primaryFocus?.unfocus();
-  Navigator.push(
-    context,
-    MaterialPageRoute<void>(builder: (_) => SetDetailScreen(set)),
-  );
-}
+void openSet(BuildContext context, CardSet set) =>
+    openPage(context, SetDetailScreen(set), item: set.key);
 
 enum _Show { all, fresh, reprints }
 
@@ -247,7 +243,7 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
     bool byNumber,
   ) {
     const gap = 8.0;
-    final columns = ((width - 32 + gap) / (96 + gap)).floor().clamp(3, 8);
+    final columns = ((width - 32 + gap) / (96 + gap)).floor().clamp(3, 12);
     final cell = (width - 32 - gap * (columns - 1)) / columns;
     final line = MediaQuery.textScalerOf(context).scale(16);
     return SliverPadding(

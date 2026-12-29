@@ -38,6 +38,12 @@ class DeckEditorScreen extends StatelessWidget {
     final l = context.l10n;
     final repo = context.watch<DeckRepository>();
     final cards = context.watch<CardRepository>();
+    // Beside the list of decks, this stays after its deck was deleted.
+    if (!Navigator.canPop(context) && repo.byId(deck.id) == null) {
+      return Scaffold(
+        body: EmptyMessage(l.pickDeck, icon: Icons.style_outlined),
+      );
+    }
     final issues = validateDeck(deck, cards.byId, byName: cards.byName);
 
     return Scaffold(
@@ -60,7 +66,7 @@ class DeckEditorScreen extends StatelessWidget {
               );
             },
           ),
-          DeckMenu(deck, onDeleted: () => Navigator.pop(context)),
+          DeckMenu(deck, onDeleted: () => Navigator.maybePop(context)),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -78,6 +84,7 @@ class DeckEditorScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: SegmentedButton<GameFormat>(
+              showSelectedIcon: false,
               segments: [
                 for (final f in GameFormat.values)
                   ButtonSegment(value: f, label: Text(f.label)),

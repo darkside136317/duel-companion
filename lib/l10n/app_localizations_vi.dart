@@ -64,25 +64,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get processing => 'Đang xử lý dữ liệu…';
 
   @override
-  String get searchHint => 'Tên hoặc nội dung hiệu ứng';
-
-  @override
-  String get searchByName => 'Tên, hiệu ứng';
-
-  @override
-  String get searchByCode => 'Mã bài';
-
-  @override
-  String get codeHint => 'Ví dụ: LOB-001, RA01-JP008';
+  String get searchHint => 'Tên, hiệu ứng hoặc mã bài';
 
   @override
   String closeMatches(String query) {
     return 'Không có lá nào khớp đúng \"$query\". Đây là các tên gần giống:';
   }
-
-  @override
-  String get noCodeResults =>
-      'Không có mã nào bắt đầu như vậy. Hãy thử phần đầu của mã, như LOB, hoặc passcode 8 số.';
 
   @override
   String get codes => 'Mã bài';
@@ -741,4 +728,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get understood => 'Đã hiểu';
+
+  @override
+  String applyCount(int count) {
+    return 'Xem $count lá';
+  }
+
+  @override
+  String codeMatches(int count, String query) {
+    return '$count lá có mã bắt đầu bằng \"$query\"';
+  }
+
+  @override
+  String nameMatches(int count, String query) {
+    return '$count lá có tên hoặc hiệu ứng chứa \"$query\"';
+  }
+
+  @override
+  String get clearFilters => 'Xóa bộ lọc';
+
+  @override
+  String get pickCard => 'Chọn một lá bài để xem chi tiết ở đây.';
+
+  @override
+  String get pickSet => 'Chọn một set để xem các lá bài ở đây.';
+
+  @override
+  String get pickDeck => 'Chọn một deck để sửa ở đây.';
 }

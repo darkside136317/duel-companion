@@ -178,8 +178,6 @@ void main() {
 
   testWidgets('search by set code and see every code', (tester) async {
     await open(tester);
-    await tester.tap(find.text('Mã bài'));
-    await settle(tester);
     await tester.enterText(find.byType(TextField), 'ys17 en041');
     await waitFor(tester, find.text('1 lá'));
     expect(find.text('YS17-EN041'), findsOneWidget);

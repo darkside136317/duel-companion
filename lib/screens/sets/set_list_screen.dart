@@ -9,7 +9,9 @@ import '../../logic/set_catalog.dart';
 import '../../logic/set_search.dart';
 import '../../models/game_format.dart';
 import '../../widgets/common.dart';
+import '../../widgets/search_field.dart';
 import '../../widgets/set_image.dart';
+import '../../widgets/two_pane.dart';
 import '../../widgets/update_check.dart';
 import 'set_detail_screen.dart';
 
@@ -110,61 +112,35 @@ class _SetListScreenState extends State<SetListScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
+        toolbarHeight: SearchField.toolbarHeight,
+        scrolledUnderElevation: 0,
+        title: SearchField(
           controller: _query,
+          hint: l.setSearchHint,
           onChanged: (_) {
             _debounce?.cancel();
             _debounce = Timer(const Duration(milliseconds: 200), _refresh);
           },
-          textInputAction: TextInputAction.search,
-          autocorrect: false,
-          enableSuggestions: false,
-          textAlignVertical: TextAlignVertical.center,
-          decoration: InputDecoration(
-            hintText: l.setSearchHint,
-            border: InputBorder.none,
-            isDense: false,
-            suffixIcon: ListenableBuilder(
-              listenable: _query,
-              builder: (_, _) => _query.text.isEmpty
-                  ? const SizedBox.shrink()
-                  : IconButton(
-                      tooltip: l.clear,
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _query.clear();
-                        _refresh();
-                      },
-                    ),
-            ),
-          ),
+          onCleared: _refresh,
         ),
       ),
       body: !codes.ready
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<GameFormat?>(
-                      showSelectedIcon: false,
-                      style: const ButtonStyle(
-                        visualDensity: VisualDensity.compact,
+                ChipRow(
+                  children: [
+                    for (final region in [null, ...GameFormat.values])
+                      ChoiceChip(
+                        label: Text(region?.label ?? l.all),
+                        showCheckmark: false,
+                        selected: _region == region,
+                        onSelected: (_) {
+                          _region = region;
+                          _refresh();
+                        },
                       ),
-                      segments: [
-                        ButtonSegment(value: null, label: Text(l.all)),
-                        for (final f in GameFormat.values)
-                          ButtonSegment(value: f, label: Text(f.label)),
-                      ],
-                      selected: {_region},
-                      onSelectionChanged: (s) {
-                        _region = s.first;
-                        _refresh();
-                      },
-                    ),
-                  ),
+                  ],
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -181,9 +157,9 @@ class _SetListScreenState extends State<SetListScreen> {
                           ),
                         ),
                         FilterChip(
+                          visualDensity: VisualDensity.compact,
                           label: Text(l.smallSets),
                           selected: _small,
-                          visualDensity: VisualDensity.compact,
                           onSelected: (on) {
                             _small = on;
                             _refresh();
@@ -258,52 +234,57 @@ class _SetTile extends StatelessWidget {
     final muted = context.text.bodySmall?.copyWith(
       color: context.colors.onSurfaceVariant,
     );
-    return InkWell(
-      onTap: () => openSet(context, set),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            SizedBox(width: 56, height: 72, child: SetImage(set)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    set.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.titleSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      set.code,
-                      if (date != null) dateText(context, date),
-                    ].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
-                  ),
-                  Text(
-                    switch (progress) {
-                      (:final known, :final total) => l.setProgress(
-                        known,
-                        total,
-                      ),
-                      null => l.resultCount(set.cards.length),
-                    },
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
-                  ),
-                ],
+    return Material(
+      color: isOpenBeside(context, set.key)
+          ? context.colors.secondaryContainer
+          : Colors.transparent,
+      child: InkWell(
+        onTap: () => openSet(context, set),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              SizedBox(width: 56, height: 72, child: SetImage(set)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      set.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        set.code,
+                        if (date != null) dateText(context, date),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                    Text(
+                      switch (progress) {
+                        (:final known, :final total) => l.setProgress(
+                          known,
+                          total,
+                        ),
+                        null => l.resultCount(set.cards.length),
+                      },
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            RegionBadge(set.region),
-          ],
+              const SizedBox(width: 8),
+              RegionBadge(set.region),
+            ],
+          ),
         ),
       ),
     );

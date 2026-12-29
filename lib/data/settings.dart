@@ -30,6 +30,13 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether search results are shown as pictures.
+  bool get cardGrid => _prefs.getBool('cardGrid') ?? false;
+  set cardGrid(bool value) {
+    _prefs.setBool('cardGrid', value);
+    notifyListeners();
+  }
+
   /// Whether the advice for people who use Safari was read.
   bool get installHintSeen => _prefs.getBool('installHintSeen') ?? false;
   set installHintSeen(bool value) {

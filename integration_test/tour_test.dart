@@ -69,8 +69,11 @@ void main() {
       await rest();
     }
 
+    // At the bottom of a phone, at the side of a tablet.
     Finder tab(String label) => find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byWidgetPredicate(
+        (w) => w is NavigationBar || w is NavigationRail,
+      ),
       matching: find.text(label),
     );
 
@@ -118,7 +121,10 @@ void main() {
       await tap(find.text('ATK'));
       await rest(1500);
       expect(tester.view.viewInsets.bottom, 0);
-      expect(find.text('Xem kết quả').hitTestable(), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('^Xem .* lá')).hitTestable(),
+        findsOneWidget,
+      );
       await shot('07b-keyboard-closed');
     });
 

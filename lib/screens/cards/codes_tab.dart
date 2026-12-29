@@ -57,35 +57,42 @@ class _CodesTabState extends State<CodesTab>
           ? const Center(child: CircularProgressIndicator())
           : EmptyMessage(l.noCodes, icon: Icons.qr_code_2);
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        for (final format in GameFormat.values)
-          if (prints.where((p) => p.format == format).toList() case final list
-              when list.isNotEmpty) ...[
+    return LayoutBuilder(
+      builder: (context, size) => ListView(
+        padding: EdgeInsets.fromLTRB(
+          16 + sideInset(size.maxWidth),
+          8,
+          16 + sideInset(size.maxWidth),
+          24,
+        ),
+        children: [
+          for (final format in GameFormat.values)
+            if (prints.where((p) => p.format == format).toList() case final list
+                when list.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 4),
+                child: Text(
+                  '${format.label} · ${list.length}',
+                  style: context.text.titleSmall?.copyWith(
+                    color: context.colors.primary,
+                  ),
+                ),
+              ),
+              for (final print in list)
+                _PrintRow(print, dates, codes.setOf(print)),
+            ],
+          if (_online == null && !_loading)
             Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              padding: const EdgeInsets.only(top: 16),
               child: Text(
-                '${format.label} · ${list.length}',
-                style: context.text.titleSmall?.copyWith(
-                  color: context.colors.primary,
+                l.codesMayMiss,
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ),
-            for (final print in list)
-              _PrintRow(print, dates, codes.setOf(print)),
-          ],
-        if (_online == null && !_loading)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              l.codesMayMiss,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -24,10 +24,7 @@
     }
   },
   "processing": "Preparing cards…",
-  "searchHint": "Name or effect text",
-  "searchByName": "Name, effect",
-  "searchByCode": "Set code",
-  "codeHint": "E.g. LOB-001, RA01-JP008",
+  "searchHint": "Name, effect or set code",
   "closeMatches": "Nothing matches \"{query}\" exactly. These names are close:",
   "@closeMatches": {
     "placeholders": {
@@ -36,7 +33,6 @@
       }
     }
   },
-  "noCodeResults": "No code starts like that. Try the first part of a code, such as LOB, or the 8-digit passcode.",
   "codes": "Set codes",
   "noCodes": "No set codes are known for this card. Upcoming cards usually get theirs after release.",
   "codesMayMiss": "This is the list stored in the app. Newer codes and release dates are added when you are online.",
@@ -545,5 +541,39 @@
   },
   "formatHelp": "AE is the English edition for Asia. It has a banlist and a card pool of its own.",
   "installHint": "To use this like an app, tap Share, choose “Add to Home Screen”, and open it from the new icon. If you only use it in Safari, saved decks may be deleted after 7 days without use.",
-  "understood": "Got it"
+  "understood": "Got it",
+  "applyCount": "{count, plural, =1{Show 1 card} other{Show {count} cards}}",
+  "@applyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "codeMatches": "{count, plural, =1{1 card has a code} other{{count} cards have a code}} that starts with \"{query}\"",
+  "@codeMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "nameMatches": "{count, plural, =1{1 card has} other{{count} cards have}} \"{query}\" in the name or text",
+  "@nameMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "clearFilters": "Clear filters",
+  "pickCard": "Pick a card to see its details here.",
+  "pickSet": "Pick a set to see its cards here.",
+  "pickDeck": "Pick a deck to edit it here."
 }

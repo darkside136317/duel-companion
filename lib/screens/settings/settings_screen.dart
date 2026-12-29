@@ -22,74 +22,83 @@ class SettingsScreen extends StatelessWidget {
     final settings = context.watch<Settings>();
     return Scaffold(
       appBar: AppBar(title: Text(l.tabSettings)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          _Choice<String>(
-            title: l.language,
-            value: settings.locale?.languageCode ?? '',
-            options: {'': l.followPhone, 'vi': 'Tiếng Việt', 'en': 'English'},
-            onChanged: (code) =>
-                settings.locale = code.isEmpty ? null : Locale(code),
+      body: LayoutBuilder(
+        builder: (context, size) => ListView(
+          padding: EdgeInsets.fromLTRB(
+            sideInset(size.maxWidth),
+            0,
+            sideInset(size.maxWidth),
+            24,
           ),
-          _Choice<ThemeMode>(
-            title: l.theme,
-            value: settings.themeMode,
-            options: {
-              ThemeMode.system: l.followPhone,
-              ThemeMode.light: l.light,
-              ThemeMode.dark: l.dark,
-            },
-            onChanged: (mode) => settings.themeMode = mode,
-          ),
-          _Choice<GameFormat>(
-            title: l.defaultFormat,
-            value: settings.format,
-            options: {for (final f in GameFormat.values) f: f.label},
-            onChanged: (format) => settings.format = format,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text(
-              l.formatHelp,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
+          children: [
+            _Choice<String>(
+              title: l.language,
+              value: settings.locale?.languageCode ?? '',
+              options: {'': l.followPhone, 'vi': 'Tiếng Việt', 'en': 'English'},
+              onChanged: (code) =>
+                  settings.locale = code.isEmpty ? null : Locale(code),
+            ),
+            _Choice<ThemeMode>(
+              title: l.theme,
+              value: settings.themeMode,
+              options: {
+                ThemeMode.system: l.followPhone,
+                ThemeMode.light: l.light,
+                ThemeMode.dark: l.dark,
+              },
+              onChanged: (mode) => settings.themeMode = mode,
+            ),
+            _Choice<GameFormat>(
+              title: l.defaultFormat,
+              value: settings.format,
+              options: {for (final f in GameFormat.values) f: f.label},
+              onChanged: (format) => settings.format = format,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(
+                l.formatHelp,
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          const Divider(),
-          const _CardData(),
-          const Divider(),
-          if (allPicturesFit) ...[const _OfflineImages(), const Divider()],
-          _Heading(l.storage),
-          _Storage(
-            title: l.images,
-            size: context.read<ImageStore>().size,
-            clear: () async {
-              final downloader = context.read<ImageDownloader>()..stop();
-              final cards = context.read<CardRepository>().cards;
-              await context.read<ImageStore>().clear();
-              await downloader.measure(_withImages(cards));
-            },
-          ),
-          _Storage(
-            title: l.savedRulings,
-            size: context.read<RulingRepository>().cacheSize,
-            clear: context.read<RulingRepository>().clearCache,
-          ),
-          const Divider(),
-          _Heading(l.about),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text('${l.credits}\n\n${l.disclaimer}'),
-          ),
-          ListTile(
-            title: Text(l.licenses),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                showLicensePage(context: context, applicationName: l.appTitle),
-          ),
-        ],
+            const Divider(),
+            const _CardData(),
+            const Divider(),
+            if (allPicturesFit) ...[const _OfflineImages(), const Divider()],
+            _Heading(l.storage),
+            _Storage(
+              title: l.images,
+              size: context.read<ImageStore>().size,
+              clear: () async {
+                final downloader = context.read<ImageDownloader>()..stop();
+                final cards = context.read<CardRepository>().cards;
+                await context.read<ImageStore>().clear();
+                await downloader.measure(_withImages(cards));
+              },
+            ),
+            _Storage(
+              title: l.savedRulings,
+              size: context.read<RulingRepository>().cacheSize,
+              clear: context.read<RulingRepository>().clearCache,
+            ),
+            const Divider(),
+            _Heading(l.about),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text('${l.credits}\n\n${l.disclaimer}'),
+            ),
+            ListTile(
+              title: Text(l.licenses),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l.appTitle,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

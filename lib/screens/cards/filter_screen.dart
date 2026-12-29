@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +11,17 @@ import '../../models/game_format.dart';
 import '../../widgets/common.dart';
 
 class FilterScreen extends StatefulWidget {
-  const FilterScreen({super.key, required this.initial, required this.format});
+  const FilterScreen({
+    super.key,
+    required this.initial,
+    required this.format,
+    required this.count,
+  });
   final CardFilter initial;
   final GameFormat format;
+
+  /// How many cards a filter leaves.
+  final int Function(CardFilter filter) count;
 
   @override
   State<FilterScreen> createState() => _FilterScreenState();
@@ -103,24 +113,21 @@ class _FilterScreenState extends State<FilterScreen> {
   IntRange _range(TextEditingController min, TextEditingController max) =>
       IntRange(int.tryParse(min.text), int.tryParse(max.text));
 
-  void _apply() => Navigator.pop(
-    context,
-    CardFilter(
-      kind: _kind,
-      // Hidden sections must not keep filtering.
-      frames: _showMonster ? {..._selectedFrames} : const {},
-      abilities: _showMonster ? {..._selectedAbilities} : const {},
-      attributes: _showMonster ? {..._selectedAttributes} : const {},
-      races: _showMonster ? {..._selectedRaces} : const {},
-      level: _showMonster ? _range(_levelMin, _levelMax) : const IntRange(),
-      atk: _showMonster ? _range(_atkMin, _atkMax) : const IntRange(),
-      def: _showMonster ? _range(_defMin, _defMax) : const IntRange(),
-      spellTrapTypes: _showSpellTrap ? {..._selectedSpellTrap} : const {},
-      archetype: _archetype,
-      banStatus: _ban,
-      releasedOnly: _releasedOnly,
-      format: _format,
-    ),
+  CardFilter get _filter => CardFilter(
+    kind: _kind,
+    // Hidden sections must not keep filtering.
+    frames: _showMonster ? {..._selectedFrames} : const {},
+    abilities: _showMonster ? {..._selectedAbilities} : const {},
+    attributes: _showMonster ? {..._selectedAttributes} : const {},
+    races: _showMonster ? {..._selectedRaces} : const {},
+    level: _showMonster ? _range(_levelMin, _levelMax) : const IntRange(),
+    atk: _showMonster ? _range(_atkMin, _atkMax) : const IntRange(),
+    def: _showMonster ? _range(_defMin, _defMax) : const IntRange(),
+    spellTrapTypes: _showSpellTrap ? {..._selectedSpellTrap} : const {},
+    archetype: _archetype,
+    banStatus: _ban,
+    releasedOnly: _releasedOnly,
+    format: _format,
   );
 
   bool get _showMonster => _kind == null || _kind == CardKind.monster;
@@ -140,6 +147,7 @@ class _FilterScreenState extends State<FilterScreen> {
 
   Widget _chips(Map<String, String> options, Set<String> selected) => Wrap(
     spacing: 8,
+    runSpacing: 4,
     children: [
       for (final MapEntry(:key, :value) in options.entries)
         FilterChip(
@@ -156,6 +164,7 @@ class _FilterScreenState extends State<FilterScreen> {
     Widget field(TextEditingController c, String label) => Expanded(
       child: TextField(
         controller: c,
+        onChanged: (_) => setState(() {}),
         keyboardType: TextInputType.number,
         // The number keyboard of an iPhone has no key that closes it.
         onTapOutside: (_) => FocusScope.of(context).unfocus(),
@@ -179,6 +188,8 @@ class _FilterScreenState extends State<FilterScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final repo = context.read<CardRepository>();
+    final filter = _filter;
+    final count = widget.count(filter);
     Map<String, String> same(Iterable<String> v) => {for (final x in v) x: x};
 
     return Scaffold(
@@ -241,7 +252,6 @@ class _FilterScreenState extends State<FilterScreen> {
             _section('ATK', _rangeFields(_atkMin, _atkMax)),
             _section('DEF', _rangeFields(_defMin, _defMax)),
             _section(l.ability, _chips(same(_abilities), _selectedAbilities)),
-            _section(l.monsterRace, _chips(same(repo.races), _selectedRaces)),
           ],
           _section(
             l.archetype,
@@ -285,7 +295,10 @@ class _FilterScreenState extends State<FilterScreen> {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxHeight: 220,
-                      maxWidth: MediaQuery.sizeOf(context).width - 32,
+                      maxWidth: math.min(
+                        MediaQuery.sizeOf(context).width - 32,
+                        408,
+                      ),
                     ),
                     child: ListView(
                       padding: EdgeInsets.zero,
@@ -341,11 +354,17 @@ class _FilterScreenState extends State<FilterScreen> {
               ],
             ),
           ),
+          if (_showMonster)
+            _section(l.monsterRace, _chips(same(repo.races), _selectedRaces)),
         ],
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: FilledButton(onPressed: _apply, child: Text(l.apply)),
+        child: FilledButton(
+          onPressed: () => Navigator.pop(context, filter),
+          // With no exact match, the search still looks for close names.
+          child: Text(count == 0 ? l.apply : l.applyCount(count)),
+        ),
       ),
     );
   }

@@ -1,6 +1,6 @@
 # Duel Companion: thông tin và tiến độ
 
-Cập nhật: 29/12/2026. Phiên bản hiện tại: **1.4.1** (build 7) cho Android. iPhone
+Cập nhật: 29/12/2026. Mã nguồn: **1.5.0** (build 8). APK Android mới nhất: **1.4.1**. iPhone
 dùng **bản web**, thêm vào Màn hình chính từ Safari:
 https://darkside136317.github.io/duel-companion/. Bản IPA cho iOS đã chạy được trên
 iPhone và iPad giả lập, chưa ký.
@@ -21,13 +21,16 @@ File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
 | Cài đặt | Android: file APK, khoảng 54 MB. iOS: IPA khoảng 9 MB, chưa ký. Web: không cần cài |
 | Quyền | Chỉ cần Internet |
 | Máy chủ riêng | Không có, app lấy dữ liệu thẳng từ các nguồn công khai |
-| Test tự động | 165, 7 test lưu trữ chạy trong trình duyệt, cùng bài chạy thử trên iPhone và iPad giả lập |
+| Test tự động | 172, 7 test lưu trữ chạy trong trình duyệt, cùng bài chạy thử trên iPhone và iPad giả lập |
 
 ## Chức năng đã có
 
 **Tìm bài**
 - Tìm theo tên hoặc nội dung hiệu ứng, gõ sai chính tả vẫn ra tên gần giống.
-- Tìm theo mã bài (`LOB-001`, `PASO`) hoặc passcode.
+- Cùng một ô nhận cả mã bài (`LOB-001`, `PASO`) và passcode. Chữ vừa có trong tên
+  vừa là đầu mã thì app hiện dòng để chuyển qua lại.
+- Chọn nhanh Monster, Spell, Trap; mỗi bộ lọc đang bật là một chip có nút bỏ.
+- Trang bộ lọc báo trước số lá sẽ hiện. Kết quả xem dạng danh sách hoặc lưới.
 - Lọc theo loại bài, Attribute, chủng loại, Archetype, Level/Rank/Link, banlist.
 - Sắp xếp theo Mới công bố (mặc định), Mới phát hành, khớp nhất, tên, ATK, DEF,
   Level.
@@ -54,6 +57,13 @@ File này ghi app làm được gì, đã đi tới đâu và còn thiếu gì.
 - Ngôn ngữ, giao diện sáng/tối, format mặc định.
 - Tải ảnh offline, kiểm tra cập nhật, xóa ảnh và ruling đã lưu.
 
+**Bố cục theo màn hình**
+- Dưới 600 px: thanh điều hướng ở dưới. Từ 600 px: thanh ở cạnh trái, từ 1200 px có
+  tên ở bên cạnh icon.
+- Khi phần nội dung rộng từ 840 px: danh sách bên trái, lá bài, set hoặc deck đang mở
+  ở bên phải; bộ lọc mở thành khung bên phải.
+- Màn hình ngang: phần LP của hai người nằm cạnh nhau.
+
 ## App tự cập nhật thế nào
 
 Có bài mới thì không cần cài lại app, chỉ cần có mạng.
@@ -78,6 +88,7 @@ Có bài mới thì không cần cài lại app, chỉ cần có mạng.
 | 1.3.1 | 25/12/2026 | Sửa tên gói bị thiếu ở tab Mã bài | 110 |
 | 1.4.0 | 25/12/2026 | Xếp theo ngày công bố, tab Set, format AE | 139 |
 | 1.4.1 | 26/12/2026 | Tự lấy hình cho bài mới, hiện bài chưa có hiệu ứng, sửa số đếm của set chưa lộ hết | 158 |
+| 1.5.0 | 29/12/2026 | Bố cục mới cho màn hình rộng, làm lại phần tìm kiếm và bộ lọc | 172 |
 
 ## Bản iOS
 
@@ -108,7 +119,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
 
 | Nơi thử | Kết quả |
 |---|---|
-| Test tự động | 165 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
+| Test tự động | 172 test đạt, thêm 7 test lưu trữ của bản web trong Chrome |
 | iPhone 17, iPad Air (giả lập, iOS 26.5) | Đi qua mọi tab với dữ liệu thật, đều đạt |
 | Bản web trên Chrome | Đi qua mọi tab, cỡ iPhone 17 và iPhone SE, cả khi mất mạng; đã thử lại trên địa chỉ thật |
 | Bản web trên Safari (iPhone 17 giả lập) | Trang mở được, thêm được icon vào Màn hình chính; chưa đi qua các màn hình |
@@ -121,6 +132,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
   hơn 26.5, máy màn hình nhỏ, nhập file `.ydk` hay tải ảnh offline.
 - Bản 1.1.0 trở đi trên Android 10, gồm cả phần sửa lỗi đứng app khi tìm kiếm.
 - Tab Set và ảnh đã lưu khi mất mạng.
+- Bố cục 1.5.0: mới thử trong Chromium với dữ liệu mẫu và bằng test tự động.
 - Thay hình "SAMPLE" và chuyển từ hình tạm sang hình YGOPRODeck. Hai phần này mới
   chỉ có test tự động.
 
@@ -137,7 +149,7 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
 
 ## Việc tiếp theo
 
-- [ ] Thử bản 1.4.1 trên điện thoại Android 10, cả khi tắt mạng.
+- [ ] Build APK 1.5.0 rồi thử trên điện thoại Android 10, cả khi tắt mạng.
 - [ ] Thử bản web trên iPhone thật.
 - [ ] Tùy chọn: ký bản IPA bằng Apple ID miễn phí (phải cài lại mỗi 7 ngày) hoặc
       Apple Developer (99 USD mỗi năm, chia sẻ qua TestFlight).
@@ -163,4 +175,6 @@ Dùng chung giao diện và dữ liệu với bản Android. Những điểm kh�
   `lib/data/files.dart` để bản web cũng chạy được.
 - Việc nặng thì chạy trong `inBackground` và gọi `pause()` trong vòng lặp. Trình
   duyệt không có luồng riêng, thiếu nó thì màn hình bị khựng.
+- Mở lá bài, set hoặc deck bằng `openPage` (`lib/widgets/two_pane.dart`) để màn hình
+  rộng hiện nó cạnh danh sách.
 - Không đưa email hay thông tin cá nhân vào `User-Agent`.

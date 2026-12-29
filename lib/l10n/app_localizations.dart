@@ -203,38 +203,14 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Name or effect text'**
+  /// **'Name, effect or set code'**
   String get searchHint;
-
-  /// No description provided for @searchByName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name, effect'**
-  String get searchByName;
-
-  /// No description provided for @searchByCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Set code'**
-  String get searchByCode;
-
-  /// No description provided for @codeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'E.g. LOB-001, RA01-JP008'**
-  String get codeHint;
 
   /// No description provided for @closeMatches.
   ///
   /// In en, this message translates to:
   /// **'Nothing matches \"{query}\" exactly. These names are close:'**
   String closeMatches(String query);
-
-  /// No description provided for @noCodeResults.
-  ///
-  /// In en, this message translates to:
-  /// **'No code starts like that. Try the first part of a code, such as LOB, or the 8-digit passcode.'**
-  String get noCodeResults;
 
   /// No description provided for @codes.
   ///
@@ -1363,6 +1339,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get understood;
+
+  /// No description provided for @applyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 card} other{Show {count} cards}}'**
+  String applyCount(int count);
+
+  /// No description provided for @codeMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card has a code} other{{count} cards have a code}} that starts with \"{query}\"'**
+  String codeMatches(int count, String query);
+
+  /// No description provided for @nameMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card has} other{{count} cards have}} \"{query}\" in the name or text'**
+  String nameMatches(int count, String query);
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @pickCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a card to see its details here.'**
+  String get pickCard;
+
+  /// No description provided for @pickSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a set to see its cards here.'**
+  String get pickSet;
+
+  /// No description provided for @pickDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a deck to edit it here.'**
+  String get pickDeck;
 }
 
 class _AppLocalizationsDelegate

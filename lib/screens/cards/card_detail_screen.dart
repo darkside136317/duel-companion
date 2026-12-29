@@ -10,16 +10,12 @@ import '../../models/card.dart';
 import '../../models/game_format.dart';
 import '../../widgets/card_image.dart';
 import '../../widgets/common.dart';
+import '../../widgets/two_pane.dart';
 import 'codes_tab.dart';
 import 'rulings_tab.dart';
 
-void openCard(BuildContext context, YgoCard card) {
-  FocusManager.instance.primaryFocus?.unfocus();
-  Navigator.push(
-    context,
-    MaterialPageRoute<void>(builder: (_) => CardDetailScreen(card)),
-  );
-}
+void openCard(BuildContext context, YgoCard card) =>
+    openPage(context, CardDetailScreen(card), item: card.id);
 
 class CardDetailScreen extends StatelessWidget {
   const CardDetailScreen(this.card, {super.key});
@@ -140,94 +136,99 @@ class _InfoTab extends StatelessWidget {
       if (!card.early) (l.passcode, '${card.id}'.padLeft(8, '0')),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 132,
-              child: GestureDetector(
-                onTap: () => _zoom(context),
-                child: CardImage(card),
+    return LayoutBuilder(
+      builder: (context, size) => ListView(
+        padding: EdgeInsets.symmetric(
+          horizontal: 16 + sideInset(size.maxWidth),
+          vertical: 16,
+        ),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: size.maxWidth < 600 ? 132 : 200,
+                child: GestureDetector(
+                  onTap: () => _zoom(context),
+                  child: CardImage(card),
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(card.type, style: context.text.titleSmall),
-                  const SizedBox(height: 8),
-                  for (final (label, value) in facts)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '$label  ',
-                              style: TextStyle(
-                                color: context.colors.onSurfaceVariant,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(card.type, style: context.text.titleSmall),
+                    const SizedBox(height: 8),
+                    for (final (label, value) in facts)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '$label  ',
+                                style: TextStyle(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: value,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                              TextSpan(
+                                text: value,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              for (final format in GameFormat.values)
+                Expanded(child: _FormatStatus(card, format)),
+            ],
+          ),
+          if (card.isLink) ...[
+            const SizedBox(height: 16),
+            LinkArrows(card.linkMarkers),
+          ],
+          const Divider(height: 32),
+          if (card.early)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: context.colors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l.earlyCard)),
                 ],
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            for (final format in GameFormat.values)
-              Expanded(child: _FormatStatus(card, format)),
-          ],
-        ),
-        if (card.isLink) ...[
-          const SizedBox(height: 16),
-          LinkArrows(card.linkMarkers),
-        ],
-        const Divider(height: 32),
-        if (card.early)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, color: context.colors.primary),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l.earlyCard)),
-              ],
-            ),
+          SelectableText(
+            card.early && card.desc.isEmpty ? l.effectUnknown : card.desc,
+            style: context.text.bodyLarge?.copyWith(height: 1.45),
           ),
-        SelectableText(
-          card.early && card.desc.isEmpty ? l.effectUnknown : card.desc,
-          style: context.text.bodyLarge?.copyWith(height: 1.45),
-        ),
-        if (card.treatedAs != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              l.treatedAs(card.treatedAs!),
-              style: context.text.bodyMedium?.copyWith(
-                color: context.colors.onSurfaceVariant,
+          if (card.treatedAs != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                l.treatedAs(card.treatedAs!),
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 

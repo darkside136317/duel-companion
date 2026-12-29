@@ -67,57 +67,67 @@ class _RulingsTabState extends State<RulingsTab>
         }
         final ids = rulings.qaIds.take(_shown).toList();
         final left = rulings.qaIds.length - ids.length;
-        return CustomScrollView(
-          slivers: [
-            SliverList.list(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Text(
-                    l.rulingSource,
-                    style: context.text.bodySmall?.copyWith(
-                      color: context.colors.onSurfaceVariant,
+        return LayoutBuilder(
+          builder: (context, size) => CustomScrollView(
+            slivers: [
+              for (final sliver in [
+                SliverList.list(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Text(
+                        l.rulingSource,
+                        style: context.text.bodySmall?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (rulings.faq.isNotEmpty) _Heading(l.cardNotes),
+                    for (final group in rulings.faq)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final line in group)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: RulingBody(
+                                  line.text,
+                                  japanese: line.isJapanese,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (rulings.qaIds.isNotEmpty)
+                      _Heading(l.qaTitle(rulings.qaIds.length)),
+                  ],
+                ),
+                SliverList.builder(
+                  itemCount: ids.length,
+                  itemBuilder: (_, i) => _QaTile(ids[i], key: ValueKey(ids[i])),
+                ),
+                if (left > 0)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => _shown += _pageSize),
+                        child: Text(l.showMore(left)),
+                      ),
                     ),
                   ),
-                ),
-                if (rulings.faq.isNotEmpty) _Heading(l.cardNotes),
-                for (final group in rulings.faq)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final line in group)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: RulingBody(
-                              line.text,
-                              japanese: line.isJapanese,
-                            ),
-                          ),
-                      ],
-                    ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ])
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sideInset(size.maxWidth),
                   ),
-                if (rulings.qaIds.isNotEmpty)
-                  _Heading(l.qaTitle(rulings.qaIds.length)),
-              ],
-            ),
-            SliverList.builder(
-              itemCount: ids.length,
-              itemBuilder: (_, i) => _QaTile(ids[i], key: ValueKey(ids[i])),
-            ),
-            if (left > 0)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: OutlinedButton(
-                    onPressed: () => setState(() => _shown += _pageSize),
-                    child: Text(l.showMore(left)),
-                  ),
+                  sliver: sliver,
                 ),
-              ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
+            ],
+          ),
         );
       },
     );

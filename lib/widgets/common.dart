@@ -14,6 +14,11 @@ extension AppContext on BuildContext {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
+/// Space at the sides that keeps lines short enough to read on wide screens,
+/// while the whole width still scrolls.
+double sideInset(double width, {double max = 760}) =>
+    width > max ? (width - max) / 2 : 0;
+
 /// Colours of the printed card frames.
 Color frameColor(YgoCard card) => switch (card.baseFrame) {
   'normal' => const Color(0xFFCBA35C),

@@ -38,39 +38,44 @@ class _Setup extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.style, size: 48, color: context.colors.primary),
-                const SizedBox(height: 24),
-                Text(l.setupTitle, style: context.text.headlineMedium),
-                const SizedBox(height: 12),
-                Text(l.setupBody, style: context.text.bodyLarge),
-                const SizedBox(height: 32),
-                if (busy) ...[
-                  const LinearProgressIndicator(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.style, size: 48, color: context.colors.primary),
+                  const SizedBox(height: 24),
+                  Text(l.setupTitle, style: context.text.headlineMedium),
                   const SizedBox(height: 12),
-                  Text(
-                    repo.receivedBytes == 0 ? l.processing : l.downloading(mb),
-                  ),
-                ] else ...[
-                  if (repo.lastDownloadFailed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        l.setupFailed,
-                        style: TextStyle(color: context.colors.error),
+                  Text(l.setupBody, style: context.text.bodyLarge),
+                  const SizedBox(height: 32),
+                  if (busy) ...[
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 12),
+                    Text(
+                      repo.receivedBytes == 0
+                          ? l.processing
+                          : l.downloading(mb),
+                    ),
+                  ] else ...[
+                    if (repo.lastDownloadFailed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          l.setupFailed,
+                          style: TextStyle(color: context.colors.error),
+                        ),
+                      ),
+                    FilledButton.icon(
+                      onPressed: repo.download,
+                      icon: const Icon(Icons.download),
+                      label: Text(
+                        repo.lastDownloadFailed ? l.retry : l.setupButton,
                       ),
                     ),
-                  FilledButton.icon(
-                    onPressed: repo.download,
-                    icon: const Icon(Icons.download),
-                    label: Text(
-                      repo.lastDownloadFailed ? l.retry : l.setupButton,
-                    ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

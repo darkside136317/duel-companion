@@ -25,6 +25,22 @@ class IntRange {
   }
 }
 
+/// The parts of a [CardFilter] that can be dropped one by one.
+enum FilterPart {
+  kind,
+  frames,
+  abilities,
+  spellTrapTypes,
+  attributes,
+  races,
+  level,
+  atk,
+  def,
+  archetype,
+  banStatus,
+  releasedOnly,
+}
+
 class CardFilter {
   const CardFilter({
     this.kind,
@@ -61,6 +77,44 @@ class CardFilter {
   /// Format used by [banStatus] and [releasedOnly].
   final GameFormat format;
   final bool releasedOnly;
+
+  static const _monsterParts = {
+    FilterPart.frames,
+    FilterPart.abilities,
+    FilterPart.attributes,
+    FilterPart.races,
+    FilterPart.level,
+    FilterPart.atk,
+    FilterPart.def,
+  };
+
+  CardFilter without(Set<FilterPart> parts) => _copy(kind, parts);
+
+  /// Another kind of card, without the parts that are not about that kind.
+  CardFilter withKind(CardKind? kind) => _copy(kind, {
+    FilterPart.spellTrapTypes,
+    if (kind == CardKind.spell || kind == CardKind.trap) ..._monsterParts,
+  });
+
+  CardFilter _copy(CardKind? kind, Set<FilterPart> without) {
+    T keep<T>(FilterPart part, T value, T none) =>
+        without.contains(part) ? none : value;
+    return CardFilter(
+      kind: keep(FilterPart.kind, kind, null),
+      frames: keep(FilterPart.frames, frames, const {}),
+      abilities: keep(FilterPart.abilities, abilities, const {}),
+      spellTrapTypes: keep(FilterPart.spellTrapTypes, spellTrapTypes, const {}),
+      attributes: keep(FilterPart.attributes, attributes, const {}),
+      races: keep(FilterPart.races, races, const {}),
+      level: keep(FilterPart.level, level, const IntRange()),
+      atk: keep(FilterPart.atk, atk, const IntRange()),
+      def: keep(FilterPart.def, def, const IntRange()),
+      archetype: keep(FilterPart.archetype, archetype, null),
+      banStatus: keep(FilterPart.banStatus, banStatus, null),
+      releasedOnly: keep(FilterPart.releasedOnly, releasedOnly, false),
+      format: format,
+    );
+  }
 
   int get activeCount =>
       (kind != null ? 1 : 0) +
@@ -115,8 +169,13 @@ class SearchResults {
   final Map<int, String>? codes;
 }
 
+/// Whether [query] has both letters and digits, as set codes do and only few
+/// names.
+bool looksLikeCode(String query) =>
+    query.contains(RegExp('[A-Za-z]')) && query.contains(RegExp('[0-9]'));
+
 /// Finds cards by name first, then by effect text. When there are none, looks
-/// for names that differ by a typing mistake.
+/// for names that differ by a typing mistake, unless [fuzzy] is off.
 ///
 /// With [codes], shows those cards instead, in that order, and [query] only
 /// decides whether something was typed. [format] decides which release date
@@ -129,6 +188,7 @@ SearchResults searchCards(
   CardSort? sort,
   GameFormat format = GameFormat.tcg,
   Map<int, String>? codes,
+  bool fuzzy = true,
   String? today,
 }) {
   final order = sort ?? defaultSort(query);
@@ -156,7 +216,7 @@ SearchResults searchCards(
   }
 
   var approximate = false;
-  if (hits.isEmpty && whole.isNotEmpty && !byCode) {
+  if (fuzzy && hits.isEmpty && whole.isNotEmpty && !byCode) {
     final scores = FuzzyNames.of(cards).scores(query);
     for (final c in cards) {
       final score = scores[c.id];

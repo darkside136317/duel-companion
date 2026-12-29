@@ -17,12 +17,8 @@
   "setupFailed": "Tải không thành công. Hãy kiểm tra mạng rồi thử lại.",
   "downloading": "Đang tải… {mb} MB",
   "processing": "Đang xử lý dữ liệu…",
-  "searchHint": "Tên hoặc nội dung hiệu ứng",
-  "searchByName": "Tên, hiệu ứng",
-  "searchByCode": "Mã bài",
-  "codeHint": "Ví dụ: LOB-001, RA01-JP008",
+  "searchHint": "Tên, hiệu ứng hoặc mã bài",
   "closeMatches": "Không có lá nào khớp đúng \"{query}\". Đây là các tên gần giống:",
-  "noCodeResults": "Không có mã nào bắt đầu như vậy. Hãy thử phần đầu của mã, như LOB, hoặc passcode 8 số.",
   "codes": "Mã bài",
   "noCodes": "Chưa có mã bài nào cho lá này. Bài sắp ra thường có mã sau khi phát hành.",
   "codesMayMiss": "Danh sách đã lưu trong app. Khi có mạng, app sẽ bổ sung mã mới và ngày phát hành.",
@@ -210,5 +206,12 @@
   "banNext": "Từ {date}: {status}",
   "formatHelp": "AE là bản tiếng Anh dành cho châu Á, có banlist và kho bài riêng.",
   "installHint": "Để dùng như một app: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở bằng icon mới. Nếu chỉ mở trong Safari, deck đã lưu có thể bị xóa sau 7 ngày không dùng.",
-  "understood": "Đã hiểu"
+  "understood": "Đã hiểu",
+  "applyCount": "Xem {count} lá",
+  "codeMatches": "{count} lá có mã bắt đầu bằng \"{query}\"",
+  "nameMatches": "{count} lá có tên hoặc hiệu ứng chứa \"{query}\"",
+  "clearFilters": "Xóa bộ lọc",
+  "pickCard": "Chọn một lá bài để xem chi tiết ở đây.",
+  "pickSet": "Chọn một set để xem các lá bài ở đây.",
+  "pickDeck": "Chọn một deck để sửa ở đây."
 }

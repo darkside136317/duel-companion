@@ -64,25 +64,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get processing => 'Preparing cards…';
 
   @override
-  String get searchHint => 'Name or effect text';
-
-  @override
-  String get searchByName => 'Name, effect';
-
-  @override
-  String get searchByCode => 'Set code';
-
-  @override
-  String get codeHint => 'E.g. LOB-001, RA01-JP008';
+  String get searchHint => 'Name, effect or set code';
 
   @override
   String closeMatches(String query) {
     return 'Nothing matches \"$query\" exactly. These names are close:';
   }
-
-  @override
-  String get noCodeResults =>
-      'No code starts like that. Try the first part of a code, such as LOB, or the 8-digit passcode.';
 
   @override
   String get codes => 'Set codes';
@@ -790,4 +777,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get understood => 'Got it';
+
+  @override
+  String applyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count cards',
+      one: 'Show 1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String codeMatches(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards have a code',
+      one: '1 card has a code',
+    );
+    return '$_temp0 that starts with \"$query\"';
+  }
+
+  @override
+  String nameMatches(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards have',
+      one: '1 card has',
+    );
+    return '$_temp0 \"$query\" in the name or text';
+  }
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get pickCard => 'Pick a card to see its details here.';
+
+  @override
+  String get pickSet => 'Pick a set to see its cards here.';
+
+  @override
+  String get pickDeck => 'Pick a deck to edit it here.';
 }
