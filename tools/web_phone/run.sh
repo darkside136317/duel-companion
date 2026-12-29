@@ -29,7 +29,7 @@ defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 xcrun simctl boot "$id" 2>/dev/null
 xcodegen generate --quiet || exit 1
 xcode() {
-  xcodebuild "$1" -project WebPhone.xcodeproj -scheme HomeScreenTest \
+  xcodebuild "$@" -project WebPhone.xcodeproj -scheme HomeScreenTest \
     -destination "id=$id" -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO
 }
 xcode build-for-testing >"$work/build.txt" 2>&1 &
@@ -37,11 +37,17 @@ building=$!
 xcrun simctl bootstatus "$id" -b >/dev/null
 xcrun simctl spawn "$id" defaults write com.apple.keyboard.preferences \
   DidShowContinuousPathIntroduction -bool true
+# Safari takes minutes to start for the first time.
+xcrun simctl openurl "$id" http://localhost:8000/duel-companion/
+for _ in $(seq 150); do
+  grep -q '"first":' "$work/page.json" 2>/dev/null && break
+  sleep 2
+done
 
 echo "The iPhone is ready after $SECONDS s"
 wait "$building" || { tail -30 "$work/build.txt"; exit 1; }
 echo "The test is built after $SECONDS s"
-xcode test-without-building >"$work/xcodebuild.txt" 2>&1
+xcode test-without-building -collect-test-diagnostics never >"$work/xcodebuild.txt" 2>&1
 status=$?
 echo "The test is over after $SECONDS s"
 grep -E "error:|failed|passed|Executed" "$work/xcodebuild.txt" | head -40

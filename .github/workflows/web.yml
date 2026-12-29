@@ -46,7 +46,7 @@ jobs:
     if: github.ref_name != 'master'
     needs: build
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -59,7 +59,7 @@ jobs:
           rm site/artifact.tar
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
       - run: bash tools/web_phone/run.sh site
-        timeout-minutes: 18
+        timeout-minutes: 25
       - uses: actions/upload-artifact@v7
         if: always()
         with:

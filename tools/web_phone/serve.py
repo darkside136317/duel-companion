@@ -10,6 +10,7 @@ import http.server
 import json
 import pathlib
 import sys
+import threading
 import time
 
 BUILD = pathlib.Path(sys.argv[1])
@@ -21,6 +22,7 @@ TYPES = {
 }
 REPORT = (pathlib.Path(__file__).parent / 'report.js').read_text()
 start = time.time()
+writing = threading.Lock()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -28,11 +30,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers['Content-Length'])).decode()
-        with open(OUT / 'log.txt', 'a') as log:
-            log.write(f'{time.time() - start:6.1f} {body}\n')
-        if json.loads(body).get('kind') == 'page':
-            (OUT / 'page.tmp').write_text(body)
-            (OUT / 'page.tmp').rename(OUT / 'page.json')
+        with writing:
+            with open(OUT / 'log.txt', 'a') as log:
+                log.write(f'{time.time() - start:6.1f} {body}\n')
+            if json.loads(body).get('kind') == 'page':
+                (OUT / 'page.tmp').write_text(body)
+                (OUT / 'page.tmp').rename(OUT / 'page.json')
         self.answer(b'', 'text/plain')
 
     def do_GET(self):

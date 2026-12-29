@@ -28,6 +28,10 @@ final class HomeScreenTest: XCTestCase {
     return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
   }
 
+  func forgetPage() {
+    try? FileManager.default.removeItem(at: folder.appendingPathComponent("page.json"))
+  }
+
   func wait(_ seconds: Double, for done: () -> Bool = { false }) {
     let end = Date().addingTimeInterval(seconds)
     while Date() < end && !done() { Thread.sleep(forTimeInterval: 0.5) }
@@ -46,7 +50,7 @@ final class HomeScreenTest: XCTestCase {
   func type(_ text: String) {
     for letter in text {
       let key = web.keyboards.keys[String(letter)]
-      if key.waitForExistence(timeout: 3) { key.tap() }
+      if key.waitForExistence(timeout: 5) { key.tap() }
     }
     wait(3)
   }
@@ -73,8 +77,9 @@ final class HomeScreenTest: XCTestCase {
 
   func testHomeScreen() throws {
     continueAfterFailure = true
+    forgetPage()
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8000/duel-companion/")!)
-    wait(25) { page()["first"] != nil }
+    wait(120) { page()["first"] != nil }
     wait(3)
     shot("01-safari")
     note("01-safari", safari.debugDescription)
@@ -111,9 +116,9 @@ final class HomeScreenTest: XCTestCase {
     confirm.tap()
     wait(3)
 
-    try? FileManager.default.removeItem(at: folder.appendingPathComponent("page.json"))
+    forgetPage()
     openIcon()
-    wait(25) { page()["standalone"] as? Bool == true && page()["first"] != nil }
+    wait(120) { page()["standalone"] as? Bool == true && page()["first"] != nil }
     wait(2)
     shot("05-app")
     note("05-app", "\(web.state.rawValue)\n\(web.debugDescription)")
@@ -169,9 +174,8 @@ final class HomeScreenTest: XCTestCase {
     // The app has to open from what the phone kept.
     web.terminate()
     FileManager.default.createFile(atPath: folder.appendingPathComponent("closed").path, contents: nil)
-    try? FileManager.default.removeItem(at: folder.appendingPathComponent("page.json"))
     openIcon()
-    wait(12)
+    wait(30)
     shot("18-without-server")
     openTab(2)
     shot("19-deck-kept")
